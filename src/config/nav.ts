@@ -46,6 +46,10 @@ export const NAV_ITEMS: NavItem[] = [
     fallbackName: 'Education',
     dropdown: [
       { title: 'Cooperative Education', href: '/education/cooperative-education/' },
+      { title: 'Sahakari Swabhimani', href: '/education/sahakari-swabhimani/' },
+      { title: 'Training', href: '/education/training/' },
+      { title: 'Study Materials', href: '/education/study-materials/' },
+      { title: 'Publications', href: '/education/publications/' },
     ],
   },
   {
@@ -53,6 +57,10 @@ export const NAV_ITEMS: NavItem[] = [
     fallbackName: 'Services',
     dropdown: [
       { title: 'Audit & Inspection', href: '/services/audit-inspection/' },
+      { title: 'E-Stamping', href: '/services/e-stamping/' },
+      { title: 'Digital Intelligence', href: '/services/digital-intelligence/' },
+      { title: 'Info to Members', href: '/services/info-to-members/' },
+      { title: 'CSC Services', href: '/services/csc-services/' },
     ],
   },
   {
