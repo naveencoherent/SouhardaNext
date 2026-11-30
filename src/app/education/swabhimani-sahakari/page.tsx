@@ -12,6 +12,7 @@ const AVAILABLE_YEARS = Array.from({ length: 2026 - 2011 + 1 }, (_, i) => (2026 
 const magazineData = {
   issues: [
     // 2026
+    { year: '2026', month: 'Nov', baseName: 'Swabhimani_Sahakari_Nov_2026', displayNameEn: 'November 2026', displayNameKn: 'ನವೆಂಬರ್ ೨೦೨೬' },
     { year: '2026', month: 'Oct', baseName: 'Swabhimani_Sahakari_Oct_2026', displayNameEn: 'October 2026', displayNameKn: 'ಅಕ್ಟೋಬರ್ ೨೦೨೬' },
     { year: '2026', month: 'Sep', baseName: 'Swabhimani_Sahakari_Sep_2026', displayNameEn: 'September 2026', displayNameKn: 'ಸೆಪ್ಟೆಂಬರ್ ೨೦೨೬' },
     { year: '2026', month: 'Aug', baseName: 'Swabhimani_Sahakari_Aug_2026', displayNameEn: 'August 2026', displayNameKn: 'ಆಗಸ್ಟ್ ೨೦೨೬' },
