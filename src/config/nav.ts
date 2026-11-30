@@ -41,12 +41,12 @@ export const NAV_ITEMS: NavItem[] = [
       { title: 'Tenders', href: '/regulatory/tenders/' },
     ],
   },
-  {
+ {
     nameKey: 'education',
     fallbackName: 'Education',
     dropdown: [
       { title: 'Cooperative Education', href: '/education/cooperative-education/' },
-      { title: 'Sahakari Swabhimani', href: '/education/sahakari-swabhimani/' },
+      { title: 'Sahakari Swabhimani', href: '/education/swabhimani-sahakari/' },
       { title: 'Training', href: '/education/training/' },
       { title: 'Study Materials', href: '/education/study-materials/' },
       { title: 'Publications', href: '/education/publications/' },
