@@ -121,7 +121,7 @@ export default function CooperativeMovementPage() {
     {
       name: 'Robert Owen',
       description: 'Great Britain: Conceived & set up self-contained semi-agricultural/industrial communities.',
-      image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80',
+      image: '/souharda/pioneers/Robert_Owen.webp',
     },
     {
       name: 'Dr. William King',
