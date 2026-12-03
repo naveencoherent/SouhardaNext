@@ -9,31 +9,31 @@ export default function DownloadCardsSection() {
       title: 'ಅರ್ಹ ಸದಸ್ಯ ಸಹಕಾರಿಗಳ ಪಟ್ಟಿ',
       date: '31-03-2026',
       size: '29.5 MB',
-      pdfUrl: '#',
+      pdfUrl: '/souharda/members/pdfs/2026/1_Eligible_KSSFCL_Members.pdf',
     },
     {
       title: 'ಸುಸ್ತಿಯಾದರ ಸದಸ್ಯ ಸಹಕಾರಿಗಳ ಪಟ್ಟಿ',
       date: '31-03-2026',
       size: '4.41 MB',
-      pdfUrl: '#',
+      pdfUrl: '/souharda/members/pdfs/2026/2_Defaulter_KSSFCL.pdf',
     },
     {
       title: 'ಕಾರ್ಯ ಸ್ಥಗಿತ ಸುಸ್ತಿಯಾದರ ಸದಸ್ಯ ಸಹಕಾರಿಗಳ ಪಟ್ಟಿ',
       date: '31-03-2026',
       size: '5.72 MB',
-      pdfUrl: '#',
+      pdfUrl: '/souharda/members/pdfs/2026/3_Inactive_Defaulter_Member.pdf',
     },
     {
       title: 'ಸಮಾಪನೆಗೆ ಶಿಫಾರಸ್ಸಾದ ಸದಸ್ಯ ಸಹಕಾರಿಗಳ ಪಟ್ಟಿ',
       date: '31-03-2026',
       size: '2.57 MB',
-      pdfUrl: '#',
+      pdfUrl: '/souharda/members/pdfs/2026/4_Member_Coope_Recom_for_Liquidation.pdf',
     },
     {
       title: 'ಸಮಾಪನೆಗೆ ಆದೇಶವಾದ ಸದಸ್ಯ ಸಹಕಾರಿಗಳ ಪಟ್ಟಿ',
       date: '31-03-2026',
       size: '3.13 MB',
-      pdfUrl: '#',
+      pdfUrl: '/souharda/members/pdfs/2026/5_List_of_Member_Cooperative_for_Liquidation.pdf',
     },
   ];
 
