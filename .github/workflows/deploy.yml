@@ -34,6 +34,10 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./out/
           server-dir: /public_html/
+          protocol: ftps
+          security: loose
+          port: 21
+          timeout: 180000
           dangerous-clean-slate: false
           exclude: |
             **/.git*
