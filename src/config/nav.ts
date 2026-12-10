@@ -21,7 +21,7 @@ export const NAV_ITEMS: NavItem[] = [
     fallbackName: 'Souharda',
     dropdown: [
       { title: 'Cooperative Movement', href: '/souharda/cooperative-movement/' },
-      { title: 'About Us', href: '/souharda/about-us/' },
+
       { title: 'All About KSSFCL', href: '/souharda/all-about-kssfcl/' },
       { title: 'Our Voice', href: '/souharda/our-voice/' },
       { title: 'KSSFCL Directors', href: '/souharda/directors/' },

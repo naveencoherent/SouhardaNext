@@ -1,15 +1,12 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { Search, Calendar, Gavel, FileText, Phone, Mail, MapPin } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Search, Calendar, Gavel, FileText, Phone, Mail, MapPin, RotateCcw } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import CourtHero from '@/components/common/CourtHero';
 
-// Guarantees static HTML export compatibility
-export const dynamic = 'force-static';
-
 interface CourtCase {
-  slNo: number;
+  slNo: number | string;
   caseNo: string;
   petitioner: string;
   respondent: string;
@@ -17,7 +14,11 @@ interface CourtCase {
   nextDate: string;
 }
 
-const CASES_DATA: CourtCase[] = [
+// Replace with your published Google Sheet CSV URL:
+// File -> Share -> Publish to web -> choose tab -> Comma-separated values (.csv)
+const SHEET_CSV_URL = '';
+
+const FALLBACK_CASES_DATA: CourtCase[] = [
   {
     slNo: 1,
     caseNo: 'DRD/KSS/1635/2025-26',
@@ -100,34 +101,141 @@ const CASES_DATA: CourtCase[] = [
   },
 ];
 
+// Parses CSV rows safely even when cells contain commas or quotes
+function parseCsvRows(csvText: string): string[][] {
+  const rows: string[][] = [];
+  let currentRow: string[] = [];
+  let currentField = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < csvText.length; i++) {
+    const char = csvText[i];
+    const nextChar = csvText[i + 1];
+
+    if (char === '"') {
+      if (inQuotes && nextChar === '"') {
+        currentField += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (char === ',' && !inQuotes) {
+      currentRow.push(currentField.trim());
+      currentField = '';
+    } else if ((char === '\n' || char === '\r') && !inQuotes) {
+      if (char === '\r' && nextChar === '\n') {
+        i++;
+      }
+      currentRow.push(currentField.trim());
+      if (currentRow.some((cell) => cell !== '')) {
+        rows.push(currentRow);
+      }
+      currentRow = [];
+      currentField = '';
+    } else {
+      currentField += char;
+    }
+  }
+
+  if (currentField.length > 0 || currentRow.length > 0) {
+    currentRow.push(currentField.trim());
+    if (currentRow.some((cell) => cell !== '')) {
+      rows.push(currentRow);
+    }
+  }
+
+  return rows;
+}
+
+function mapCsvToCases(csvText: string): CourtCase[] {
+  const parsed = parseCsvRows(csvText);
+  if (parsed.length <= 1) return [];
+
+  const [, ...dataRows] = parsed;
+  return dataRows
+    .map((cols, index) => ({
+      slNo: cols[0] || index + 1,
+      caseNo: cols[1] || '',
+      petitioner: cols[2] || '',
+      respondent: cols[3] || '',
+      stage: cols[4] || '',
+      nextDate: cols[5] || '',
+    }))
+    .filter((row) => row.caseNo || row.petitioner || row.respondent);
+}
+
 export default function CourtPage() {
   const { locale } = useLanguage();
+  const [casesData, setCasesData] = useState<CourtCase[]>(FALLBACK_CASES_DATA);
+  const [isLoading, setIsLoading] = useState<boolean>(Boolean(SHEET_CSV_URL));
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDate, setSelectedDate] = useState('all');
 
-  // Extract unique dates for the dropdown selector
-  const uniqueDates = useMemo(() => {
-    const dates = CASES_DATA.map((item) => item.nextDate);
-    return Array.from(new Set(dates));
+  useEffect(() => {
+    if (!SHEET_CSV_URL) return;
+
+    let active = true;
+    setIsLoading(true);
+
+    fetch(SHEET_CSV_URL, { cache: 'no-store' })
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load Google Sheet CSV');
+        return res.text();
+      })
+      .then((csvText) => {
+        if (!active) return;
+        const mapped = mapCsvToCases(csvText);
+        if (mapped.length > 0) {
+          setCasesData(mapped);
+        }
+      })
+      .catch(() => {
+        // Keeps FALLBACK_CASES_DATA if fetch fails
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
+  const uniqueDates = useMemo(() => {
+    const dates = casesData
+      .map((item) => item.nextDate.trim())
+      .filter((d) => d.length > 0);
+    return Array.from(new Set(dates));
+  }, [casesData]);
+
   const filteredCases = useMemo(() => {
-    return CASES_DATA.filter((item) => {
-      const caseNo = item.caseNo || '';
-      const pet = item.petitioner || '';
-      const res = item.respondent || '';
-      const term = searchTerm.toLowerCase();
+    const term = searchTerm.trim().toLowerCase();
+
+    return casesData.filter((item) => {
+      const caseNo = (item.caseNo || '').toLowerCase();
+      const pet = (item.petitioner || '').toLowerCase();
+      const res = (item.respondent || '').toLowerCase();
+      const stage = (item.stage || '').toLowerCase();
+      const nextDate = (item.nextDate || '').toLowerCase();
 
       const matchesSearch =
-        caseNo.toLowerCase().includes(term) ||
-        pet.toLowerCase().includes(term) ||
-        res.toLowerCase().includes(term);
+        !term ||
+        caseNo.includes(term) ||
+        pet.includes(term) ||
+        res.includes(term) ||
+        stage.includes(term) ||
+        nextDate.includes(term);
 
-      const matchesDate = selectedDate === 'all' || item.nextDate === selectedDate;
+      const matchesDate = selectedDate === 'all' || item.nextDate.trim() === selectedDate;
 
       return matchesSearch && matchesDate;
     });
-  }, [searchTerm, selectedDate]);
+  }, [casesData, searchTerm, selectedDate]);
+
+  const handleReset = () => {
+    setSearchTerm('');
+    setSelectedDate('all');
+  };
 
   return (
     <div className="min-h-screen bg-white">
@@ -137,47 +245,68 @@ export default function CourtPage() {
       {/* CASE TRACKER SECTION */}
       <div className="max-w-7xl mx-auto my-6 px-3 sm:px-5 lg:px-6">
         <div className="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
-          
           {/* Header Theme */}
           <div className="bg-gradient-to-r from-red-950 via-rose-950 to-stone-950 text-white p-5 flex items-center gap-3 border-b border-rose-900/40">
             <Gavel className="w-5 h-5 text-amber-400 shrink-0" />
             <div>
               <h2 className="text-lg sm:text-xl font-bold tracking-wide">
-                {locale === 'kn' ? 'ಲೈವ್ ಸಮಯದ ಪ್ರಕರಣಗಳ ಪಟ್ಟಿ ಮತ್ತು ಪ್ರಕರಣ ಟ್ರ್ಯಾಕರ್ (2026)' : 'Live Cause List & Case Tracker (2026)'}
+                {locale === 'kn'
+                  ? 'ಲೈವ್ ಸಮಯದ ಪ್ರಕರಣಗಳ ಪಟ್ಟಿ ಮತ್ತು ಪ್ರಕರಣ ಟ್ರ್ಯಾಕರ್ (2026)'
+                  : 'Live Cause List & Case Tracker (2026)'}
               </h2>
               <p className="text-xs text-rose-200/80 mt-0.5">
-                {locale === 'kn' ? 'ನ್ಯಾಯಾಲಯ ಸಂಖ್ಯೆ, ಅರ್ಜಿ, ಅಥವಾ ಪ್ರತಿವಾದಿ ಮೂಲಕ ಹುಡುಕಿ' : 'Search cases by Case Number, Petitioner, or Respondent'}
+                {locale === 'kn'
+                  ? 'ಪ್ರಕರಣ ಸಂಖ್ಯೆ, ಅರ್ಜಿದಾರರು, ಪ್ರತಿವಾದಿಗಳು, ಹಂತ ಅಥವಾ ದಿನಾಂಕದ ಮೂಲಕ ಹುಡುಕಿ'
+                  : 'Search cases by Case Number, Petitioner, Respondents, Stage, or Date'}
               </p>
             </div>
           </div>
 
           <div className="p-5 sm:p-6 bg-white">
             {/* Search and Filter Inputs */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
-              <div className="md:col-span-2 relative">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-5">
+              <div className="md:col-span-7 relative">
                 <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
-                  placeholder={locale === 'kn' ? 'ನ್ಯಾಯಾಲಯ ಸಂಖ್ಯೆ, ಅರ್ಜಿ, ಅಥವಾ ಪ್ರತಿವಾದಿ ಹುಡುಕಿ...' : 'Search Case No, Petitioner, or Respondent...'}
+                  placeholder={
+                    locale === 'kn'
+                      ? 'ಪ್ರಕರಣ ಸಂಖ್ಯೆ, ಅರ್ಜಿದಾರರು, ಪ್ರತಿವಾದಿಗಳು ಅಥವಾ ಹಂತ ಹುಡುಕಿ...'
+                      : 'Search Case No, Petitioner, Respondents, or Stage...'
+                  }
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full pl-10 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
                 />
               </div>
-              <div className="relative">
+
+              <div className="md:col-span-3 relative">
                 <Calendar className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <select
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
                   className="w-full pl-10 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 appearance-none cursor-pointer"
                 >
-                  <option value="all">{locale === 'kn' ? 'ಎಲ್ಲಾ ವಿಚಾರಣೆ ದಿನಾಂಕಗಳು' : 'All Hearing Dates'}</option>
+                  <option value="all">
+                    {locale === 'kn' ? 'ಎಲ್ಲಾ ವಿಚಾರಣೆ ದಿನಾಂಕಗಳು' : 'All Hearing Dates'}
+                  </option>
                   {uniqueDates.map((date) => (
                     <option key={date} value={date}>
                       {date}
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div className="md:col-span-2">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="w-full h-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>{locale === 'kn' ? 'ಮರುಹೊಂದಿಸಿ' : 'Reset'}</span>
+                </button>
               </div>
             </div>
 
@@ -195,18 +324,29 @@ export default function CourtPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 bg-white">
-                  {filteredCases.length > 0 ? (
-                    filteredCases.map((item) => (
-                      <tr key={item.slNo} className="hover:bg-slate-50/80 transition-colors">
+                  {isLoading ? (
+                    <tr>
+                      <td colSpan={6} className="px-4 py-8 text-center text-slate-500 font-medium">
+                        {locale === 'kn' ? 'ಪ್ರಕರಣಗಳ ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...' : 'Loading cause list...'}
+                      </td>
+                    </tr>
+                  ) : filteredCases.length > 0 ? (
+                    filteredCases.map((item, idx) => (
+                      <tr key={`${item.caseNo}-${item.slNo}-${idx}`} className="hover:bg-slate-50/80 transition-colors">
                         <td className="px-4 py-3 text-slate-400 font-semibold text-xs">{item.slNo}</td>
                         <td className="px-4 py-3 font-bold text-slate-900 text-sm">{item.caseNo}</td>
                         <td className="px-4 py-3 font-medium text-blue-600 text-sm">{item.petitioner}</td>
                         <td className="px-4 py-3 font-medium text-slate-900 text-sm">{item.respondent}</td>
                         <td className="px-4 py-3">
-                          <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                            item.stage === 'Order' ? 'bg-amber-100 text-amber-900' :
-                            item.stage === 'Evidence' ? 'bg-orange-100 text-orange-900' : 'bg-yellow-100 text-yellow-900'
-                          }`}>
+                          <span
+                            className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                              item.stage === 'Order'
+                                ? 'bg-amber-100 text-amber-900'
+                                : item.stage === 'Evidence'
+                                  ? 'bg-orange-100 text-orange-900'
+                                  : 'bg-yellow-100 text-yellow-900'
+                            }`}
+                          >
                             {item.stage}
                           </span>
                         </td>
@@ -232,22 +372,23 @@ export default function CourtPage() {
       </div>
 
       {/* HERO CONTENT & RESOURCES */}
-      <div 
+      <div
         className="py-12 px-3 sm:px-5 lg:px-6 border-t border-slate-200 bg-white"
         style={{
           backgroundImage: `
             linear-gradient(to right, rgba(226, 232, 240, 0.7) 1px, transparent 1px),
             linear-gradient(to bottom, rgba(226, 232, 240, 0.7) 1px, transparent 1px)
           `,
-          backgroundSize: '24px 24px'
+          backgroundSize: '24px 24px',
         }}
       >
         <div className="max-w-7xl mx-auto space-y-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            
             <div className="lg:col-span-7 space-y-5">
               <div className="inline-flex items-center px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-900 text-[11px] font-semibold">
-                {locale === 'kn' ? 'ಕರ್ನಾಟಕ ರಾಜ್ಯ ಸೌಹಾರ್ದ ಸಂಯುಕ್ತ ಸಹಕಾರಿ ನಿಯಮಿತ' : 'Karnataka State Souharda Federal Co-operative Ltd.'}
+                {locale === 'kn'
+                  ? 'ಕರ್ನಾಟಕ ರಾಜ್ಯ ಸೌಹಾರ್ದ ಸಂಯುಕ್ತ ಸಹಕಾರಿ ನಿಯಮಿತ'
+                  : 'Karnataka State Souharda Federal Co-operative Ltd.'}
               </div>
 
               <h2 className="text-3xl sm:text-4xl font-black text-slate-900 leading-[1.15] tracking-tight">
@@ -256,7 +397,7 @@ export default function CourtPage() {
 
               <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl">
                 {locale === 'kn'
-                  ? 'ಕೆ.ಎಸ್.ಎಸ್.ಎಫ್.ಸಿ.ಎಲ್ ನ್ಯಾಯಾಲಯವು ಕರ್ನಾಟಕ ಸೌಹಾರ್ದ ಸಹಕಾರಿ ಕಾಯ್ದೆ, ೧೯೯᱗ ರ ಅಡಿಯಲ್ಲಿ ವಿವಾದಗಳನ್ನು ಬಗೆಹರಿಸಲು ಕಾರ್ಯನಿರ್ವಹಿಸುವ ವಿಶೇಷ ನ್ಯಾಯಾಧಿಕರಣವಾಗಿದೆ.'
+                  ? 'ಕೆ.ಎಸ್.ಎಸ್.ಎಫ್.ಸಿ.ಎಲ್ ನ್ಯಾಯಾಲಯವು ಕರ್ನಾಟಕ ಸೌಹಾರ್ದ ಸಹಕಾರಿ ಕಾಯ್ದೆ, ೧೯೯೭ ರ ಅಡಿಯಲ್ಲಿ ವಿವಾದಗಳನ್ನು ಬಗೆಹರಿಸಲು ಕಾರ್ಯನಿರ್ವಹಿಸುವ ವಿಶೇಷ ನ್ಯಾಯಾಧಿಕರಣವಾಗಿದೆ.'
                   : 'The KSSFCL Court serves as a specialized tribunal for resolving disputes under the Karnataka Souharda Sahakari Act, 1997. It bridges the gap between legal complexity and cooperative harmony through streamlined arbitration.'}
               </p>
 
@@ -290,7 +431,10 @@ export default function CourtPage() {
                       <span className="font-bold text-slate-900 text-sm sm:text-base block mb-0.5">
                         Official Court Email
                       </span>
-                      <a href="mailto:441court@souharda.coop" className="text-rose-900 font-bold hover:underline text-sm sm:text-base">
+                      <a
+                        href="mailto:441court@souharda.coop"
+                        className="text-rose-900 font-bold hover:underline text-sm sm:text-base"
+                      >
                         441court@souharda.coop
                       </a>
                     </div>
@@ -315,13 +459,20 @@ export default function CourtPage() {
               <div className="bg-[#0D1527] text-white p-5 sm:p-6 rounded-2xl shadow-xl border border-slate-800 space-y-5">
                 <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
                   <h3 className="text-lg font-bold text-white tracking-wide">
-                    {locale === 'kn' ? 'ಪ್ರಮುಖ ನ್ಯಾಯಾಂಗ ಡೌನ್‌ಲೋಡ್‌ಗಳು ಮತ್ತು ಸಂಪನ್ಮೂಲಗಳು' : 'Key Judicial Downloads & Resources'}
+                    {locale === 'kn'
+                      ? 'ಪ್ರಮುಖ ನ್ಯಾಯಾಂಗ ಡೌನ್‌ಲೋಡ್‌ಗಳು ಮತ್ತು ಸಂಪನ್ಮೂಲಗಳು'
+                      : 'Key Judicial Downloads & Resources'}
                   </h3>
                   <span className="w-2.5 h-2.5 bg-amber-400 rounded-full animate-pulse"></span>
                 </div>
 
                 <div className="space-y-3">
-                  <a href="/assets/pdf/2022/Arbitration/ABN_list.pdf" target="_blank" rel="noopener noreferrer" className="block bg-[#162136] border border-slate-800/80 p-4 rounded-lg flex items-start gap-3 hover:border-amber-500/50 hover:bg-[#1b2942] transition-all group">
+                  <a
+                    href="/assets/pdf/2022/Arbitration/ABN_list.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block bg-[#162136] border border-slate-800/80 p-4 rounded-lg flex items-start gap-3 hover:border-amber-500/50 hover:bg-[#1b2942] transition-all group"
+                  >
                     <span className="w-3 h-3 bg-amber-400 rounded-full shrink-0 mt-1"></span>
                     <div className="flex-1">
                       <h4 className="font-bold text-sm sm:text-base text-white group-hover:text-amber-400 transition-colors leading-snug">
@@ -331,17 +482,29 @@ export default function CourtPage() {
                     </div>
                   </a>
 
-                  <a href="/assets/pdf/2018/EP_Court_Fee_Structure.pdf" target="_blank" rel="noopener noreferrer" className="block bg-[#162136] border border-slate-800/80 p-4 rounded-lg flex items-start gap-3 hover:border-indigo-500/50 hover:bg-[#1b2942] transition-all group">
+                  <a
+                    href="/assets/pdf/2018/EP_Court_Fee_Structure.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block bg-[#162136] border border-slate-800/80 p-4 rounded-lg flex items-start gap-3 hover:border-indigo-500/50 hover:bg-[#1b2942] transition-all group"
+                  >
                     <span className="w-3 h-3 bg-indigo-400 rounded-full shrink-0 mt-1"></span>
                     <div className="flex-1">
                       <h4 className="font-bold text-sm sm:text-base text-white group-hover:text-indigo-300 transition-colors leading-snug">
                         EP Court Fee Structure
                       </h4>
-                      <p className="text-xs text-slate-300 mt-0.5 font-medium">Execution Petition fee details & guidelines</p>
+                      <p className="text-xs text-slate-300 mt-0.5 font-medium">
+                        Execution Petition fee details & guidelines
+                      </p>
                     </div>
                   </a>
 
-                  <a href="/assets/pdf/2016/2016-07-28_08-33-24.pdf" target="_blank" rel="noopener noreferrer" className="block bg-[#162136] border border-slate-800/80 p-4 rounded-lg flex items-start gap-3 hover:border-cyan-500/50 hover:bg-[#1b2942] transition-all group">
+                  <a
+                    href="/assets/pdf/2016/2016-07-28_08-33-24.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block bg-[#162136] border border-slate-800/80 p-4 rounded-lg flex items-start gap-3 hover:border-cyan-500/50 hover:bg-[#1b2942] transition-all group"
+                  >
                     <span className="w-3 h-3 bg-cyan-400 rounded-full shrink-0 mt-1"></span>
                     <div className="flex-1">
                       <h4 className="font-bold text-sm sm:text-base text-white group-hover:text-cyan-300 transition-colors leading-snug">
@@ -351,19 +514,25 @@ export default function CourtPage() {
                     </div>
                   </a>
 
-                  <a href="/assets/Circulars/Doc/Circular_StampAct.pdf" target="_blank" rel="noopener noreferrer" className="block bg-[#162136] border border-slate-800/80 p-4 rounded-lg flex items-start gap-3 hover:border-emerald-500/50 hover:bg-[#1b2942] transition-all group">
+                  <a
+                    href="/assets/Circulars/Doc/Circular_StampAct.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block bg-[#162136] border border-slate-800/80 p-4 rounded-lg flex items-start gap-3 hover:border-emerald-500/50 hover:bg-[#1b2942] transition-all group"
+                  >
                     <span className="w-3 h-3 bg-emerald-400 rounded-full shrink-0 mt-1"></span>
                     <div className="flex-1">
                       <h4 className="font-bold text-sm sm:text-base text-white leading-relaxed group-hover:text-emerald-300 transition-colors">
                         ಸೌಹಾರ್ದ ಸಹಕಾರಿಗಳ ದಾವಾ ಪಂಚಾಯ್ತಿ ನ್ಯಾಯಾಲಯ, ನಿ., ೪೪೧ ಇಲ್ಲಿ ದಾಖಲಿಸುವ ದಾವೆಗಳ ಶೀಘ್ರ ಇತ್ಯರ್ಥಕ್ಕಾಗಿ ಸಹಕಾರಿಗಳ ಪಾತ್ರ
                       </h4>
-                      <p className="text-xs text-slate-300 mt-1 font-medium">Circular &bull; Stamp Act & Quick Settlement Guidelines</p>
+                      <p className="text-xs text-slate-300 mt-1 font-medium">
+                        Circular &bull; Stamp Act & Quick Settlement Guidelines
+                      </p>
                     </div>
                   </a>
                 </div>
               </div>
             </div>
-
           </div>
         </div>
       </div>
