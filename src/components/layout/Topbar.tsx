@@ -93,7 +93,7 @@ export default function Topbar() {
               href="https://souharda.coop/news.html"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-amber-300 transition px-3 border-r border-white/50"
+              className="hidden sm:inline-block hover:text-amber-300 transition px-3 border-r border-white/50"
             >
               {t?.topbar?.news || 'News'}
             </a>
