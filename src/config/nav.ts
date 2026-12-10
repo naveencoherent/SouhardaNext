@@ -1,4 +1,4 @@
-export interface NavDropdownItem {
+﻿export interface NavDropdownItem {
   title: string;
   href: string;
 }
@@ -45,7 +45,7 @@ export const NAV_ITEMS: NavItem[] = [
     nameKey: 'education',
     fallbackName: 'Education',
     dropdown: [
-      { title: 'Cooperative Education', href: '/education/cooperative-education/' },
+      { title: 'Cooperative Education', href: '/education/' },
       { title: 'Sahakari Swabhimani', href: '/education/swabhimani-sahakari/' },
       { title: 'Training', href: '/education/training/' },
       { title: 'Study Materials', href: '/education/study-materials/' },
