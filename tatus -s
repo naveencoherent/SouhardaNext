@@ -1,0 +1,84 @@
+[33mcommit ade48d1ee736e6061a80ebd6f432f116100b0be0[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: Local Developer <local@dev.com>
+Date:   Thu Dec 10 11:52:11 2026 +0530
+
+    Update Souharda portal content
+
+[1mdiff --git a/src/config/nav.ts b/src/config/nav.ts[m
+[1mindex 371ee60..03347d4 100644[m
+[1m--- a/src/config/nav.ts[m
+[1m+++ b/src/config/nav.ts[m
+[36m@@ -1,4 +1,4 @@[m
+[31m-export interface NavDropdownItem {[m
+[32m+[m[32m﻿export interface NavDropdownItem {[m
+   title: string;[m
+   href: string;[m
+ }[m
+[36m@@ -45,7 +45,7 @@[m [mexport const NAV_ITEMS: NavItem[] = [[m
+     nameKey: 'education',[m
+     fallbackName: 'Education',[m
+     dropdown: [[m
+[31m-      { title: 'Cooperative Education', href: '/education/cooperative-education/' },[m
+[32m+[m[32m      { title: 'Cooperative Education', href: '/education/' },[m
+       { title: 'Sahakari Swabhimani', href: '/education/swabhimani-sahakari/' },[m
+       { title: 'Training', href: '/education/training/' },[m
+       { title: 'Study Materials', href: '/education/study-materials/' },[m
+
+[33mcommit 108ab8ab0a10ac1fc050219097272045d2094598[m
+Author: Local Developer <local@dev.com>
+Date:   Mon Nov 30 16:58:40 2026 +0530
+
+    Fix Sahakari Swabhimani nav link to /education/swabhimani-sahakari/
+
+[1mdiff --git a/src/config/nav.ts b/src/config/nav.ts[m
+[1mindex 437f542..371ee60 100644[m
+[1m--- a/src/config/nav.ts[m
+[1m+++ b/src/config/nav.ts[m
+[36m@@ -41,12 +41,12 @@[m [mexport const NAV_ITEMS: NavItem[] = [[m
+       { title: 'Tenders', href: '/regulatory/tenders/' },[m
+     ],[m
+   },[m
+[31m-  {[m
+[32m+[m[32m {[m
+     nameKey: 'education',[m
+     fallbackName: 'Education',[m
+     dropdown: [[m
+       { title: 'Cooperative Education', href: '/education/cooperative-education/' },[m
+[31m-      { title: 'Sahakari Swabhimani', href: '/education/sahakari-swabhimani/' },[m
+[32m+[m[32m      { title: 'Sahakari Swabhimani', href: '/education/swabhimani-sahakari/' },[m
+       { title: 'Training', href: '/education/training/' },[m
+       { title: 'Study Materials', href: '/education/study-materials/' },[m
+       { title: 'Publications', href: '/education/publications/' },[m
+
+[33mcommit 4ecbc9dd447eac3014fc2ae16f9aa0f9356e2572[m
+Author: Local Developer <local@dev.com>
+Date:   Mon Nov 30 16:37:55 2026 +0530
+
+    Update directors profiles and Education/Services nav links
+
+[1mdiff --git a/src/config/nav.ts b/src/config/nav.ts[m
+[1mindex 89917ec..437f542 100644[m
+[1m--- a/src/config/nav.ts[m
+[1m+++ b/src/config/nav.ts[m
+[36m@@ -46,6 +46,10 @@[m [mexport const NAV_ITEMS: NavItem[] = [[m
+     fallbackName: 'Education',[m
+     dropdown: [[m
+       { title: 'Cooperative Education', href: '/education/cooperative-education/' },[m
+[32m+[m[32m      { title: 'Sahakari Swabhimani', href: '/education/sahakari-swabhimani/' },[m
+[32m+[m[32m      { title: 'Training', href: '/education/training/' },[m
+[32m+[m[32m      { title: 'Study Materials', href: '/education/study-materials/' },[m
+[32m+[m[32m      { title: 'Publications', href: '/education/publications/' },[m
+     ],[m
+   },[m
+   {[m
+[36m@@ -53,6 +57,10 @@[m [mexport const NAV_ITEMS: NavItem[] = [[m
+     fallbackName: 'Services',[m
+     dropdown: [[m
+       { title: 'Audit & Inspection', href: '/services/audit-inspection/' },[m
+[32m+[m[32m      { title: 'E-Stamping', href: '/services/e-stamping/' },[m
+[32m+[m[32m      { title: 'Digital Intelligence', href: '/services/digital-intelligence/' },[m
+[32m+[m[32m      { title: 'Info to Members', href: '/services/info-to-members/' },[m
+[32m+[m[32m      { title: 'CSC Services', href: '/services/csc-services/' },[m
+     ],[m
+   },[m
+   {[m

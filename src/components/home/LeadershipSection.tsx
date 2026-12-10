@@ -35,7 +35,7 @@ const directors: Director[] = [
   { name: 'Sri Raghurama Reddy', role: 'Director', location: 'Chitradurga', image: '/souharda/Director/2022/18Sri_Raghurama_Reddy.jpg' },
   { name: 'Sri C P Vijay', role: 'Director', location: 'Tumakuru', image: '/souharda/Director/2022/19Sri_C_P_Vijay.jpg' },
   { name: 'Sri Mohandas J Naik', role: 'Director', location: 'Uttara Kannada', image: '/souharda/Director/2022/20Sri_Mohandas_J_Naik.jpg' },
-  { name: 'Sri Ramanagouda B Patil', role: 'Director', location: 'Vijayapura', image: '/souharda/Director/2022/21Sri_Sanjay_B_Patil.jpg' },
+  { name: 'Sri Sanjay B. Patil', role: 'Director', location: 'Vijayapura', image: '/souharda/Director/2022/21Sri_Sanjay_B_Patil.jpg' },
   { name: 'Sri Narayana Babu', role: 'Professional Director', image: '/souharda/Director/2022/22Sri_Sanjeev_Mahajan.jpg' },
   { name: 'Sri Subhash Inndi', role: 'Professional Director', image: '/souharda/Director/2022/23Sri_Mahadevaswamy.jpg' },
   { name: 'Sri Sharangowda G. Patil', role: 'Managing Director', image: '/souharda/Director/2022/24Sri_sharan_patil.jpg' },
