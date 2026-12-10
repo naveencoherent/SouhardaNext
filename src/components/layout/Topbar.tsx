@@ -59,7 +59,7 @@ export default function Topbar() {
   }, []);
 
   return (
-    <header className="relative z-[9999] w-full max-w-full font-sans antialiased">
+    <header className="relative z-[9999] w-full max-w-full overflow-x-hidden font-sans antialiased">
       {/* 1. TOP UTILITY BAR */}
       <div className="bg-[#00182E] text-white text-xs py-1.5 px-2 lg:px-6 border-b border-white/10 relative z-[9999]">
         <div className="w-full flex flex-wrap justify-between items-center gap-2">
@@ -81,14 +81,14 @@ export default function Topbar() {
             >
               {t?.topbar?.egrievance || 'e-Grievance'}
             </a>
-       <a
-  href="https://kssfcpl.greythr.com/uas/portal/auth/login"
-  target="_blank"
-  rel="noopener noreferrer"
-  className="hover:text-amber-300 transition px-3 border-r border-white/50"
->
-  Greyt HR
-</a>
+            <a
+              href="https://kssfcpl.greythr.com/uas/portal/auth/login"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-amber-300 transition px-3 border-r border-white/50"
+            >
+              Greyt HR
+            </a>
             <a
               href="https://souharda.coop/news.html"
               target="_blank"
@@ -97,7 +97,7 @@ export default function Topbar() {
             >
               {t?.topbar?.news || 'News'}
             </a>
-            
+
             <Link
               href="/links"
               className="hidden md:inline-block hover:text-amber-300 transition px-3 border-r border-white/50"
@@ -114,7 +114,7 @@ export default function Topbar() {
           </div>
 
           {/* Right Utility Area */}
-          <div className="flex items-center gap-3 text-[12px]">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 text-[12px] max-w-full">
             <div className="hidden lg:flex items-center text-white/95 border-r border-white/40 pr-3 mr-1">
               <a
                 href="tel:+918023378375"
@@ -210,9 +210,9 @@ export default function Topbar() {
             : 'relative bg-gradient-to-b from-[#001D38] via-[#0A2E52] to-[#1C3E68] backdrop-blur-sm shadow-sm py-3.5'
         }`}
       >
-        <div className="w-full flex justify-between items-center gap-4">
-          <Link href="/" className="flex items-center gap-2.5 group flex-shrink-0">
-            <div className="relative w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 flex-shrink-0 drop-shadow-md">
+        <div className="w-full flex justify-between items-center gap-2 sm:gap-4 pr-1 sm:pr-0">
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group min-w-0 flex-1">
+            <div className="relative w-9 h-9 sm:w-12 sm:h-12 lg:w-14 lg:h-14 flex-shrink-0 drop-shadow-md">
               <Image
                 src="/images/logo/KSSFCL.png"
                 alt="KSSFCL Logo"
@@ -223,11 +223,11 @@ export default function Topbar() {
               />
             </div>
 
-            <div className="leading-snug">
-              <div className="font-bold text-xs sm:text-sm lg:text-lg text-amber-400 tracking-wide font-kannada drop-shadow">
+            <div className="leading-snug min-w-0 flex-1">
+              <div className="font-bold text-[11px] sm:text-sm lg:text-lg text-amber-400 tracking-wide font-kannada drop-shadow truncate sm:whitespace-normal">
                 {t?.nav?.title_kn || 'ಕರ್ನಾಟಕ ರಾಜ್ಯ ಸೌಹಾರ್ದ ಸಂಯುಕ್ತ ಸಹಕಾರಿ ನಿಯಮಿತ'}
               </div>
-              <div className="text-[10px] sm:text-xs lg:text-sm text-white font-semibold tracking-tight drop-shadow">
+              <div className="text-[10px] sm:text-xs lg:text-sm text-white font-semibold tracking-tight drop-shadow truncate sm:whitespace-normal">
                 {t?.nav?.title_en || 'Karnataka State Souharda Federal Co-operative Ltd.'}
               </div>
             </div>
@@ -289,7 +289,7 @@ export default function Topbar() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition"
+            className="lg:hidden flex-shrink-0 p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition"
             aria-label="Toggle Navigation"
             aria-expanded={mobileMenuOpen}
           >
