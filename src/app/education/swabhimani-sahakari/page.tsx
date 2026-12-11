@@ -12,6 +12,13 @@ const AVAILABLE_YEARS = Array.from({ length: 2026 - 2011 + 1 }, (_, i) => (2026 
 const magazineData = {
   issues: [
     // 2026
+    {
+      year: '2026',
+      month: 'Nov',
+      baseName: 'Swabhimani_Sahakari_Nov_2026_Special',
+      displayNameEn: 'November 2026 (Special Edition)',
+      displayNameKn: 'ನವೆಂಬರ್ ೨೦೨೬ (ವಿಶೇಷ ಸಂಚಿಕೆ)',
+    },
     { year: '2026', month: 'Nov', baseName: 'Swabhimani_Sahakari_Nov_2026', displayNameEn: 'November 2026', displayNameKn: 'ನವೆಂಬರ್ ೨೦೨೬' },
     { year: '2026', month: 'Oct', baseName: 'Swabhimani_Sahakari_Oct_2026', displayNameEn: 'October 2026', displayNameKn: 'ಅಕ್ಟೋಬರ್ ೨೦೨೬' },
     { year: '2026', month: 'Sep', baseName: 'Swabhimani_Sahakari_Sep_2026', displayNameEn: 'September 2026', displayNameKn: 'ಸೆಪ್ಟೆಂಬರ್ ೨೦೨೬' },
@@ -364,215 +371,195 @@ export default function SwabhimaniSahakariPage() {
               <div className="space-y-1.5">
                 <p className="text-base sm:text-lg text-emerald-100 font-bold leading-snug drop-shadow-xs">
                   {locale === 'kn'
-                    ? 'ಸೌಹಾರ್ದ ಸಹಕಾರಿ ಚಳುವಳಿಯ ಅಭಿವೃದ್ಧಿಗೆ ಮೀಸಲಾಗಿರುವ ಏಕೈಕ ಮಾಸಪತ್ರಿಕೆ.'
-                    : 'The exclusive monthly magazine dedicated to the development of Souharda Co-operative movement.'}
+                    ? `${latestIssue.displayNameKn} ಸಂಚಿಕೆ ಈಗ ಲಭ್ಯವಿದೆ`
+                    : `${latestIssue.displayNameEn} Issue Now Available`}
+                </p>
+                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-xl">
+                  {locale === 'kn'
+                    ? 'ಸಹಕಾರ ಕ್ಷೇತ್ರದ ಪ್ರಮುಖ ಸುದ್ದಿಗಳು, ನೀತಿಗಳು, ಯಶೋಗಾಥೆಗಳು ಮತ್ತು ವಿಶೇಷ ಲೇಖನಗಳನ್ನು ಓದಿ.'
+                    : 'Read key co-operative news, policies, success stories, and special articles.'}
                 </p>
               </div>
 
-              <div className="pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <a
-                  href={latestIssue?.pdf}
+                  href={latestIssue.pdf}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center px-8 py-2.5 bg-white hover:bg-slate-100 text-slate-950 font-extrabold text-xs rounded-full shadow-lg transition-transform active:scale-95"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FFBF00] hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-lg shadow transition"
                 >
-                  {locale === 'kn' ? 'ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಓದಿ' : 'Read Online'}
+                  <FileText className="w-4 h-4" />
+                  <span>{locale === 'kn' ? 'ಪಿಡಿಎಫ್ ಓದಿ' : 'Read PDF'}</span>
+                </a>
+
+                <a
+                  href={latestIssue.pdf}
+                  download
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/15 hover:bg-white/25 text-white font-semibold text-sm rounded-lg border border-white/25 transition"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>{locale === 'kn' ? 'ಡೌನ್‌ಲೋಡ್' : 'Download'}</span>
                 </a>
               </div>
             </div>
 
-            {/* Right Column Cover Preview */}
-            <div className="md:col-span-5 lg:col-span-4 flex justify-center md:justify-start">
-              <div className="w-48 h-64 sm:w-56 sm:h-72 bg-slate-200 rounded-lg shadow-2xl overflow-hidden border-2 border-white/30 relative transform hover:scale-105 transition-transform duration-300">
-                {latestIssue ? (
-                  <AdaptiveImage
-                    basePath={latestIssue.basePath}
-                    alt={`Swabhimani Sahakari ${latestIssue.displayNameEn}`}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-slate-500 font-bold text-sm">
-                    {locale === 'kn' ? 'ಇತ್ತೀಚಿನ ಸಂಚಿಕೆ' : 'Latest Issue'}
-                  </div>
-                )}
+            {/* Right Column Featured Cover */}
+            <div className="md:col-span-5 lg:col-span-4 flex justify-center">
+              <div className="w-48 sm:w-56 aspect-[3/4] rounded-xl overflow-hidden shadow-2xl border-2 border-white/20 bg-slate-800">
+                <AdaptiveImage
+                  basePath={latestIssue.basePath}
+                  alt={locale === 'kn' ? latestIssue.displayNameKn : latestIssue.displayNameEn}
+                  className="w-full h-full object-cover"
+                />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ARCHIVE FILTER BAR */}
-      <nav className="sticky top-0 z-20 bg-white border-y border-slate-200 py-3 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <h3 className="text-lg font-bold text-slate-900 shrink-0">
-            {locale === 'kn' ? 'ಸಂಗ್ರಹಾಲಯಗಳು' : 'Archives'}
-          </h3>
-
-          <div className="flex items-center gap-3 flex-wrap justify-center">
-            {/* Quick Recent Year Pills */}
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={() => handleYearChange('All')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  selectedYear === 'All'
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                {locale === 'kn' ? 'ಎಲ್ಲಾ' : 'All'}
-              </button>
-
-              {['2026', '2025', '2024'].map((yr) => (
-                <button
-                  key={yr}
-                  onClick={() => handleYearChange(yr)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                    selectedYear === yr
-                      ? 'bg-slate-900 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  }`}
-                >
-                  {yr}
-                </button>
-              ))}
-            </div>
-
-            {/* Dropdown for Older Years */}
-            <div className="relative">
-              <select
-                value={['All', '2026', '2025', '2024'].includes(selectedYear) ? 'more' : selectedYear}
-                onChange={(e) => {
-                  if (e.target.value !== 'more') {
-                    handleYearChange(e.target.value);
-                  }
-                }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer outline-none ${
-                  !['All', '2026', '2025', '2024'].includes(selectedYear)
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
-                }`}
-              >
-                <option value="more" disabled>
-                  {locale === 'kn' ? 'ಇನ್ನಷ್ಟು (2011-2023)...' : 'More Years (2011-2023)...'}
-                </option>
-                {AVAILABLE_YEARS.slice(3).map((yr) => (
-                  <option key={yr} value={yr} className="bg-white text-slate-900">
-                    {yr}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div className="flex items-center gap-1.5 bg-slate-100 px-2 py-1 rounded-xl border border-slate-200/60 text-xs font-semibold shrink-0">
-                <button
-                  disabled={currentPage === 1}
-                  onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                  className="p-1 rounded-md text-slate-600 hover:bg-white disabled:opacity-30 disabled:hover:bg-transparent transition-all"
-                  aria-label="Previous Page"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <span className="px-1 text-slate-700 font-extrabold select-none">
-                  {currentPage} / {totalPages}
-                </span>
-                <button
-                  disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                  className="p-1 rounded-md text-slate-600 hover:bg-white disabled:opacity-30 disabled:hover:bg-transparent transition-all"
-                  aria-label="Next Page"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            )}
+      {/* ARCHIVE & FILTER SECTION */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              {locale === 'kn' ? 'ಹಿಂದಿನ ಸಂಚಿಕೆಗಳು' : 'Archive Issues'}
+            </h2>
+            <p className="text-sm text-slate-600 mt-1">
+              {locale === 'kn'
+                ? 'ವರ್ಷ ಅಥವಾ ತಿಂಗಳ ಮೂಲಕ ಸಂಚಿಕೆಗಳನ್ನು ಹುಡುಕಿ ಮತ್ತು ವೀಕ್ಷಿಸಿ.'
+                : 'Browse and search monthly and special editions by year or title.'}
+            </p>
           </div>
 
-          {/* Search Box */}
-          <div className="relative w-full md:w-64">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          {/* Search Input */}
+          <div className="relative w-full md:w-72">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder={locale === 'kn' ? 'ಹುಡುಕಿ...' : 'Search archive...'}
               value={searchQuery}
               onChange={handleSearchChange}
-              className="w-full pl-9 pr-4 py-1.5 bg-slate-50 border border-slate-200 rounded-full text-xs focus:outline-none focus:ring-2 focus:ring-slate-900"
+              placeholder={locale === 'kn' ? 'ತಿಂಗಳು ಅಥವಾ ವರ್ಷ ಹುಡುಕಿ...' : 'Search month or year...'}
+              className="w-full pl-9 pr-4 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-900/30"
             />
           </div>
         </div>
-      </nav>
 
-      {/* ARCHIVE GRID SECTION */}
-      <section className="bg-grid-pattern border-b border-slate-200 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {paginatedIssues.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-5">
-              {paginatedIssues.map((issue) => (
+        {/* Year Filter Pills */}
+        <div className="flex flex-wrap gap-2 mb-8">
+          <button
+            type="button"
+            onClick={() => handleYearChange('All')}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+              selectedYear === 'All'
+                ? 'bg-[#001D38] text-amber-400 shadow'
+                : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'
+            }`}
+          >
+            {locale === 'kn' ? 'ಎಲ್ಲಾ ವರ್ಷಗಳು' : 'All Years'}
+          </button>
+
+          {AVAILABLE_YEARS.map((year) => (
+            <button
+              key={year}
+              type="button"
+              onClick={() => handleYearChange(year)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                selectedYear === year
+                  ? 'bg-[#001D38] text-amber-400 shadow'
+                  : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'
+              }`}
+            >
+              {year}
+            </button>
+          ))}
+        </div>
+
+        {/* Issues Grid */}
+        {paginatedIssues.length === 0 ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-slate-500 text-sm">
+            {locale === 'kn' ? 'ಯಾವುದೇ ಸಂಚಿಕೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.' : 'No matching issues found.'}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {paginatedIssues.map((issue) => {
+              const title = locale === 'kn' ? issue.displayNameKn : issue.displayNameEn;
+              return (
                 <div
-                  key={issue.baseName}
-                  className="bg-white rounded-xl border border-slate-200 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all flex flex-col justify-between overflow-hidden text-center group"
+                  key={`${issue.year}-${issue.month}-${issue.baseName}`}
+                  className="bg-white rounded-xl border border-slate-200 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col"
                 >
-                  <a
-                    href={issue.pdf}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="aspect-3/4 bg-slate-100 relative overflow-hidden block"
-                  >
+                  <div className="aspect-[3/4] bg-slate-100 overflow-hidden">
                     <AdaptiveImage
                       basePath={issue.basePath}
-                      alt={`Swabhimani Sahakari ${issue.displayNameEn}`}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      alt={title}
+                      className="w-full h-full object-cover"
                     />
-                  </a>
+                  </div>
+                  <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-blue-900 bg-blue-50 px-2 py-0.5 rounded">
+                        {issue.year} • {issue.month}
+                      </span>
+                      <h3 className="text-base font-bold text-slate-900 mt-2">{title}</h3>
+                    </div>
 
-                  <div className="p-3 space-y-2 border-t border-slate-100 bg-white">
-                    <h4 className="text-xs font-bold text-slate-800">
-                      {locale === 'kn' ? issue.displayNameKn : issue.displayNameEn}
-                    </h4>
-                    <div className="flex items-center justify-center gap-4 pt-1 border-t border-slate-100 text-slate-500">
+                    <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
                       <a
                         href={issue.pdf}
                         target="_blank"
                         rel="noopener noreferrer"
-                        title={locale === 'kn' ? 'PDF ಓದಿ' : 'Read PDF'}
-                        className="hover:text-emerald-600 transition-colors"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold bg-[#001D38] hover:bg-[#0A2E52] text-white rounded-lg transition"
                       >
-                        <FileText className="w-3.5 h-3.5" />
+                        <FileText className="w-3.5 h-3.5 text-amber-400" />
+                        <span>{locale === 'kn' ? 'ಓದಿ' : 'Read'}</span>
                       </a>
                       <a
                         href={issue.pdf}
                         download
-                        title={locale === 'kn' ? 'PDF ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ' : 'Download PDF'}
-                        className="hover:text-emerald-600 transition-colors"
+                        className="inline-flex items-center justify-center p-2 text-slate-700 hover:bg-slate-100 border border-slate-200 rounded-lg transition"
+                        aria-label={`Download ${title}`}
                       >
-                        <Download className="w-3.5 h-3.5" />
+                        <Download className="w-4 h-4" />
                       </a>
                     </div>
                   </div>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-16 text-slate-500 text-sm">
-              {locale === 'kn'
-                ? 'ನಿಮ್ಮ ಶೋಧನೆಗೆ ಸೂಕ್ತವಾದ ನಿಯತಕಾಲಿಕ ಸಂಚಿಕೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.'
-                : 'No publication issues found matching your query.'}
-            </div>
-          )}
-        </div>
-      </section>
+              );
+            })}
+          </div>
+        )}
 
-      {/* Grid Pattern CSS */}
-      <style jsx global>{`
-        .bg-grid-pattern {
-          background-color: #f8fafc;
-          background-image: 
-            linear-gradient(to right, rgba(203, 213, 225, 0.4) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(203, 213, 225, 0.4) 1px, transparent 1px);
-          background-size: 24px 24px;
-        }
-      `}</style>
+        {/* Pagination Controls */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center gap-4 mt-10">
+            <button
+              type="button"
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-bold rounded-lg border border-slate-300 bg-white text-slate-700 disabled:opacity-40 hover:bg-slate-50 cursor-pointer disabled:cursor-not-allowed"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>{locale === 'kn' ? 'ಹಿಂದಿನದು' : 'Previous'}</span>
+            </button>
+
+            <span className="text-xs font-bold text-slate-700">
+              {locale === 'kn'
+                ? `ಪುಟ ${currentPage} / ${totalPages}`
+                : `Page ${currentPage} of ${totalPages}`}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={currentPage === totalPages}
+              className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-bold rounded-lg border border-slate-300 bg-white text-slate-700 disabled:opacity-40 hover:bg-slate-50 cursor-pointer disabled:cursor-not-allowed"
+            >
+              <span>{locale === 'kn' ? 'ಮುಂದಿನದು' : 'Next'}</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+      </section>
     </main>
   );
 }
