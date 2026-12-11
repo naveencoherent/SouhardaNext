@@ -59,7 +59,7 @@ export default function Topbar() {
   }, []);
 
   return (
-    <header className="relative z-[9999] w-full max-w-full overflow-x-hidden font-sans antialiased">
+    <header className="relative z-[9999] w-full max-w-full font-sans antialiased">
       {/* 1. TOP UTILITY BAR */}
       <div className="bg-[#00182E] text-white text-xs py-1.5 px-2 lg:px-6 border-b border-white/10 relative z-[9999]">
         <div className="w-full flex flex-wrap justify-between items-center gap-2">
