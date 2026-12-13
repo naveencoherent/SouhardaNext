@@ -234,7 +234,7 @@ const magazineData = {
     { year: '2011', month: 'Jul', baseName: 'Swabhimani_Sahakari_Jul_2011', displayNameEn: 'July 2011', displayNameKn: 'ಜುಲೈ ೨೦೧೧' },
     { year: '2011', month: 'Jun', baseName: 'Swabhimani_Sahakari_Jun_2011', displayNameEn: 'June 2011', displayNameKn: 'ಜೂನ್ ೨೦೧೧' },
     { year: '2011', month: 'May', baseName: 'Swabhimani_Sahakari_May_2011', displayNameEn: 'May 2011', displayNameKn: 'ಮೇ ೨೦೧೧' },
-    { year: '2011', month: 'Apr', baseName: 'Swabhimani_Sahakari_April_2011', displayNameEn: 'April 2011', displayNameKn: 'ಏಪ್ರಿಲ್ ೨೦೧೧' },
+    { year: '2011', month: 'Apr', baseName: 'Swabhimani_Sahakari_Apr_2011', displayNameEn: 'April 2011', displayNameKn: 'ಏಪ್ರಿಲ್ ೨೦೧೧' },
     { year: '2011', month: 'Mar', baseName: 'Swabhimani_Sahakari_Mar_2011', displayNameEn: 'March 2011', displayNameKn: 'ಮಾರ್ಚ್ ೨೦೧೧' },
     { year: '2011', month: 'Feb', baseName: 'Swabhimani_Sahakari_Feb_2011', displayNameEn: 'February 2011', displayNameKn: 'ಫೆಬ್ರವರಿ ೨೦೧೧' },
     { year: '2011', month: 'Jan', baseName: 'Swabhimani_Sahakari_Jan_2011', displayNameEn: 'January 2011', displayNameKn: 'ಜನವರಿ ೨೦೧೧' },
