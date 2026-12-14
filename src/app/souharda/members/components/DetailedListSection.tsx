@@ -183,7 +183,7 @@ export default function DetailedListSection() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           <a
-            href="/souharda/members/Database/English.xlsx"
+            href="/souharda/members/Database/Souharda_Member_English.pdf"
             download
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition-colors"
           >
@@ -191,7 +191,7 @@ export default function DetailedListSection() {
             <span>District-wise List (English Excel)</span>
           </a>
           <a
-            href="/souharda/members/Database/Kannada.xlsx"
+            href="/souharda/members/Database/Souharda_Member_Kannada.pdf"
             download
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#003366] hover:bg-[#002244] text-white text-xs font-bold shadow-2xs transition-colors"
           >
