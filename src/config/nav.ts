@@ -46,7 +46,7 @@ export const NAV_ITEMS: NavItem[] = [
     fallbackName: 'Education',
     dropdown: [
       { title: 'Cooperative Education', href: '/education/' },
-      { title: 'Sahakari Swabhimani', href: '/education/swabhimani-sahakari/' },
+      { title: 'Swabhimani Sahakari', href: '/education/swabhimani-sahakari/' },
       { title: 'Training', href: '/education/training/' },
       { title: 'Study Materials', href: '/education/study-materials/' },
       { title: 'Publications', href: '/education/publications/' },
