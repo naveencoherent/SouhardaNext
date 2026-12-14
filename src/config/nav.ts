@@ -56,11 +56,10 @@ export const NAV_ITEMS: NavItem[] = [
     nameKey: 'services',
     fallbackName: 'Services',
     dropdown: [
-      { title: 'Audit & Inspection', href: '/services/audit-inspection/' },
       { title: 'E-Stamping', href: '/services/e-stamping/' },
       { title: 'Digital Intelligence', href: '/services/digital-intelligence/' },
       { title: 'Info to Members', href: '/services/info-to-members/' },
-      { title: 'CSC Services', href: '/services/csc-services/' },
+      { title: 'CSC Services', href: '/services/csc/' },
     ],
   },
   {
