@@ -17,14 +17,14 @@ type EditionConfig = {
 // ============================================================================
 const LATEST_EDITION: EditionConfig = {
   year: '2026',
-  month: 'Nov',
-  fullTitle: 'November 2026',
+  month: 'Dec',
+  fullTitle: 'December 2026',
 };
 
 const PREVIOUS_EDITION: EditionConfig = {
   year: '2026',
-  month: 'Oct',
-  fullTitle: 'October 2026',
+  month: 'Nov',
+  fullTitle: 'November 2026',
 };
 
 function getEditionPaths({ year, month, fullTitle }: EditionConfig) {
