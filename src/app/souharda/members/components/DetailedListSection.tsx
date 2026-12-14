@@ -10,12 +10,19 @@ import {
 } from 'lucide-react';
 
 interface RawMemberRecord {
+  slNo?: string | number;
   'Sl No'?: string | number;
+  code?: string;
   Code?: string;
+  status?: string;
   Status?: string;
+  type?: string;
   Type?: string;
+  subscriber?: string;
   Subscriber?: string;
+  dist?: string;
   Dist?: string;
+  region?: string;
   Region?: string;
 }
 
@@ -30,6 +37,14 @@ const ROW_COLOR_SEQUENCE = [
   'bg-white hover:bg-[#f8fafc]',        // Pure White
 ];
 
+const getSlNo = (m: RawMemberRecord) => m.slNo ?? m['Sl No'];
+const getCode = (m: RawMemberRecord) => (m.code ?? m.Code ?? '').trim();
+const getSubscriber = (m: RawMemberRecord) => (m.subscriber ?? m.Subscriber ?? '').trim();
+const getType = (m: RawMemberRecord) => (m.type ?? m.Type ?? '').trim();
+const getDist = (m: RawMemberRecord) => (m.dist ?? m.Dist ?? '').trim();
+const getRegion = (m: RawMemberRecord) => (m.region ?? m.Region ?? '').trim();
+const getStatus = (m: RawMemberRecord) => (m.status ?? m.Status ?? '').trim();
+
 function normalizeCategory(raw?: string) {
   const cleaned = (raw || '').trim();
   if (!cleaned) return '';
@@ -39,7 +54,7 @@ function normalizeCategory(raw?: string) {
 
 function getStatusBadgeStyle(status?: string) {
   const s = (status || '').trim().toLowerCase();
-  if (s === 'working') {
+  if (s === 'working' || s === 'active') {
     return 'bg-emerald-600/10 text-emerald-800 border-emerald-600/30';
   }
   if (s === 'liquidation') {
@@ -90,15 +105,20 @@ export default function DetailedListSection() {
 
   const regions = useMemo(() => {
     const set = new Set<string>();
-    members.forEach((m) => m.Region && set.add(m.Region.trim()));
+    members.forEach((m) => {
+      const reg = getRegion(m);
+      if (reg) set.add(reg);
+    });
     return ['All', ...Array.from(set).sort()];
   }, [members]);
 
   const districts = useMemo(() => {
     const set = new Set<string>();
     members.forEach((m) => {
-      if (selectedRegion === 'All' || (m.Region || '').trim() === selectedRegion) {
-        if (m.Dist) set.add(m.Dist.trim());
+      const reg = getRegion(m);
+      const dist = getDist(m);
+      if (selectedRegion === 'All' || reg === selectedRegion) {
+        if (dist) set.add(dist);
       }
     });
     return ['All', ...Array.from(set).sort()];
@@ -107,7 +127,7 @@ export default function DetailedListSection() {
   const categories = useMemo(() => {
     const set = new Set<string>();
     members.forEach((m) => {
-      const cat = normalizeCategory(m.Type);
+      const cat = normalizeCategory(getType(m));
       if (cat) set.add(cat);
     });
     return ['All', ...Array.from(set).sort()];
@@ -115,29 +135,38 @@ export default function DetailedListSection() {
 
   const statuses = useMemo(() => {
     const set = new Set<string>();
-    members.forEach((m) => m.Status && set.add(m.Status.trim()));
+    members.forEach((m) => {
+      const st = getStatus(m);
+      if (st) set.add(st);
+    });
     return ['All', ...Array.from(set).sort()];
   }, [members]);
 
   const filteredSocieties = useMemo(() => {
     const q = search.trim().toLowerCase();
     return members.filter((item) => {
-      const itemCategory = normalizeCategory(item.Type);
+      const itemCategory = normalizeCategory(getType(item));
+      const itemRegion = getRegion(item);
+      const itemDist = getDist(item);
+      const itemStatus = getStatus(item);
+      const itemSubscriber = getSubscriber(item);
+      const itemCode = getCode(item);
+
       const matchesCategory =
         selectedCategory === 'All' || itemCategory === selectedCategory;
       const matchesRegion =
-        selectedRegion === 'All' || (item.Region || '').trim() === selectedRegion;
+        selectedRegion === 'All' || itemRegion === selectedRegion;
       const matchesDistrict =
-        selectedDistrict === 'All' || (item.Dist || '').trim() === selectedDistrict;
+        selectedDistrict === 'All' || itemDist === selectedDistrict;
       const matchesStatus =
-        selectedStatus === 'All' || (item.Status || '').trim() === selectedStatus;
+        selectedStatus === 'All' || itemStatus === selectedStatus;
 
       const matchesSearch =
         !q ||
-        (item.Subscriber || '').toLowerCase().includes(q) ||
-        (item.Code || '').toLowerCase().includes(q) ||
-        (item.Dist || '').toLowerCase().includes(q) ||
-        (item.Region || '').toLowerCase().includes(q);
+        itemSubscriber.toLowerCase().includes(q) ||
+        itemCode.toLowerCase().includes(q) ||
+        itemDist.toLowerCase().includes(q) ||
+        itemRegion.toLowerCase().includes(q);
 
       return (
         matchesCategory &&
@@ -170,7 +199,7 @@ export default function DetailedListSection() {
 
   return (
     <section className="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
-      {/* Header + Excel Database Downloads */}
+      {/* Header + Database Downloads */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
         <div>
           <h2 className="text-xl font-bold text-[#003366]">
@@ -182,14 +211,16 @@ export default function DetailedListSection() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <a href="/souharda/members/Database/Souharda_Member_English.pdf"
+          <a
+            href="/souharda/members/Database/Souharda_Member_English.pdf"
             download
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition-colors"
           >
             <FileSpreadsheet className="w-4 h-4" />
             <span>District-wise List (English PDF)</span>
           </a>
-          <a href="/souharda/members/Database/Souharda_Member_Kannada.pdf"
+          <a
+            href="/souharda/members/Database/Souharda_Member_Kannada.pdf"
             download
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#003366] hover:bg-[#002244] text-white text-xs font-bold shadow-2xs transition-colors"
           >
@@ -347,24 +378,31 @@ export default function DetailedListSection() {
             </thead>
             <tbody className="divide-y divide-slate-200/70 text-xs">
               {paginatedSocieties.map((society, idx) => {
-                const rawSl = society['Sl No'] || (currentPage - 1) * ITEMS_PER_PAGE + idx + 1;
+                const code = getCode(society);
+                const subscriber = getSubscriber(society);
+                const type = getType(society);
+                const dist = getDist(society);
+                const region = getRegion(society);
+                const status = getStatus(society);
+
+                const rawSl = getSlNo(society) || (currentPage - 1) * ITEMS_PER_PAGE + idx + 1;
                 const paddedSl = String(rawSl).padStart(2, '0');
-                const categoryLabel = normalizeCategory(society.Type);
+                const categoryLabel = normalizeCategory(type);
                 const rowColorClass = ROW_COLOR_SEQUENCE[idx % ROW_COLOR_SEQUENCE.length];
 
                 return (
                   <tr
-                    key={`${society.Code || rawSl}-${idx}`}
+                    key={`${code || rawSl}-${idx}`}
                     className={`${rowColorClass} transition-colors`}
                   >
                     <td className="py-3.5 px-4 font-bold text-slate-800">
                       {paddedSl}
                     </td>
                     <td className="py-3.5 px-4 font-mono font-bold text-[#003366] whitespace-nowrap">
-                      {society.Code || '—'}
+                      {code || '—'}
                     </td>
                     <td className="py-3.5 px-4 font-bold text-slate-900">
-                      {society.Subscriber || 'Unnamed Cooperative'}
+                      {subscriber || 'Unnamed Cooperative'}
                     </td>
                     <td className="py-3.5 px-4">
                       {categoryLabel ? (
@@ -376,19 +414,19 @@ export default function DetailedListSection() {
                       )}
                     </td>
                     <td className="py-3.5 px-4 font-semibold text-slate-700 whitespace-nowrap">
-                      {society.Dist || '—'}
+                      {dist || '—'}
                     </td>
                     <td className="py-3.5 px-4 font-medium text-slate-600 whitespace-nowrap">
-                      {society.Region || '—'}
+                      {region || '—'}
                     </td>
                     <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                      {society.Status ? (
+                      {status ? (
                         <span
                           className={`inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${getStatusBadgeStyle(
-                            society.Status
+                            status
                           )}`}
                         >
-                          {society.Status}
+                          {status}
                         </span>
                       ) : (
                         '—'
