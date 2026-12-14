@@ -19,6 +19,7 @@ const magazineData = {
       displayNameEn: 'November 2026 (Special Edition)',
       displayNameKn: 'ನವೆಂಬರ್ ೨೦೨೬ (ವಿಶೇಷ ಸಂಚಿಕೆ)',
     },
+      { year: '2026', month: 'Dec', baseName: 'Swabhimani_Sahakari_Dec_2026', displayNameEn: 'December 2026', displayNameKn: 'ಡಿಸೆಂಬರ್ ೨೦೨೬' },
     { year: '2026', month: 'Nov', baseName: 'Swabhimani_Sahakari_Nov_2026', displayNameEn: 'November 2026', displayNameKn: 'ನವೆಂಬರ್ ೨೦೨೬' },
     { year: '2026', month: 'Oct', baseName: 'Swabhimani_Sahakari_Oct_2026', displayNameEn: 'October 2026', displayNameKn: 'ಅಕ್ಟೋಬರ್ ೨೦೨೬' },
     { year: '2026', month: 'Sep', baseName: 'Swabhimani_Sahakari_Sep_2026', displayNameEn: 'September 2026', displayNameKn: 'ಸೆಪ್ಟೆಂಬರ್ ೨೦೨೬' },
