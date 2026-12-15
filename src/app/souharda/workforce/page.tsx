@@ -33,7 +33,7 @@ const SECTION_CONFIG = [
     subtitle: null,
   },
   {
-    officeEn: 'Bengaluru Arbitration Court',
+    officeEn: '441 Court',
     titleKn: '441 ನ್ಯಾಯಾಲಯ (ಬೆಂಗಳೂರು ದಾವಾ ಪಂಚಾಯಿತಿ ನ್ಯಾಯಾಲಯ)',
     titleEn: 'COURT DIVISION (441 ARBITRATION COURT)',
     subtitle: '080-23449933-34 | 441court@souharda.coop',
@@ -45,7 +45,7 @@ const SECTION_CONFIG = [
     subtitle: '0831-2401551 | dobgm@souharda.coop',
   },
   {
-    officeEn: 'Belagavi Arbitration Court',
+   officeEn: 'Belagavi Dispute Panchayat Court',
     titleKn: 'ಬೆಳಗಾವಿ ದಾವಾ ಪಂಚಾಯಿತಿ ನ್ಯಾಯಾಲಯ',
     titleEn: 'BELAGAVI DISPUTE ARBITRATION COURT',
     subtitle: null,
@@ -69,7 +69,7 @@ const SECTION_CONFIG = [
     subtitle: '0821-2332299 | mysdo@souharda.coop',
   },
   {
-    officeEn: 'Consultants',
+    officeEn: 'Consultants / Advisors',
     titleKn: 'ಸಲಹೆಗಾರರು',
     titleEn: 'ADVISORS & CONSULTANTS',
     subtitle: null,
