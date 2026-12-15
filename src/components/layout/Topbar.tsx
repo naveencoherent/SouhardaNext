@@ -117,7 +117,7 @@ export default function Topbar() {
           <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 text-[12px] max-w-full">
             <div className="hidden lg:flex items-center text-white/95 border-r border-white/40 pr-3 mr-1">
               <a
-                href="tel:+918023378375"
+                href="tel:+9180-2337 8375 / 76 / 77 / 78 / 79 / 80"
                 className="flex items-center gap-1 hover:text-amber-300 transition pr-3 border-r border-white/50"
               >
                 <Phone className="w-3 h-3 text-white" aria-hidden="true" />
@@ -128,7 +128,7 @@ export default function Topbar() {
                 className="flex items-center gap-1 hover:text-amber-300 transition pl-3"
               >
                 <Mail className="w-3 h-3 text-white" aria-hidden="true" />
-                <span>bgudo@souharda.coop</span>
+                <span>souharda@souharda.coop</span>
               </a>
             </div>
 
