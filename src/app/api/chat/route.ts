@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 
+export const dynamic = 'force-static';
+
 const DEFAULT_SHEET_CSV_URL =
-  'https://docs.google.com/spreadsheets/d/e/2PACX-1vRJwXvHyOIGP9jANp0Q0Fc27ON5EjuSSfeu8f4nUbrkuNE7sbYDyJiwONDGv1BBJFI9bJ_UahqKUpM/pub?output=csv';
+  'https://docs.google.com/spreadsheets/d/e/2PACX-1vRJwXvHyOlGP9jANp0Q0Fc27ON5EjuSSfeu8f4nUbrkuNE7sbYDyJiw0NDGv1BBJFI9bJ_UahqKUhpM/pub?output=csv';
 
 export async function GET() {
   const url = (
@@ -12,7 +14,6 @@ export async function GET() {
 
   try {
     const res = await fetch(url, {
-      cache: 'no-store',
       redirect: 'follow',
     });
 
@@ -28,7 +29,6 @@ export async function GET() {
       status: 200,
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',
-        'Cache-Control': 'no-store',
       },
     });
   } catch (err) {
