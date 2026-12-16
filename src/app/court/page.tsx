@@ -1,7 +1,17 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
-import { Search, Calendar, Gavel, FileText, Phone, Mail, MapPin, RotateCcw } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import {
+  Search,
+  Calendar,
+  Gavel,
+  FileText,
+  Phone,
+  Mail,
+  MapPin,
+  RotateCcw,
+  RefreshCw,
+} from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import CourtHero from '@/components/common/CourtHero';
 
@@ -14,9 +24,9 @@ interface CourtCase {
   nextDate: string;
 }
 
-// Replace with your published Google Sheet CSV URL:
-// File -> Share -> Publish to web -> choose tab -> Comma-separated values (.csv)
-const SHEET_CSV_URL = '';
+const SHEET_CSV_URL =
+  process.env.NEXT_PUBLIC_COURT_SHEET_CSV_URL ||
+  'https://docs.google.com/spreadsheets/d/e/2PACX-1vRJwXvHyOlGP9jANp0Q0Fc27ON5EjuSSfeu8f4nUbrkuNE7sbYDyJiw0NDGv1BBJFI9bJ_UahqKUhpM/pub?output=csv';
 
 const FALLBACK_CASES_DATA: CourtCase[] = [
   {
@@ -101,7 +111,6 @@ const FALLBACK_CASES_DATA: CourtCase[] = [
   },
 ];
 
-// Parses CSV rows safely even when cells contain commas or quotes
 function parseCsvRows(csvText: string): string[][] {
   const rows: string[][] = [];
   let currentRow: string[] = [];
@@ -147,64 +156,115 @@ function parseCsvRows(csvText: string): string[][] {
   return rows;
 }
 
+function extractDateFromBanner(rows: string[][]): string {
+  const joined = rows
+    .slice(0, 8)
+    .flat()
+    .join(' ');
+  const match = joined.match(/\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b/);
+  return match ? match[0] : '';
+}
+
 function mapCsvToCases(csvText: string): CourtCase[] {
   const parsed = parseCsvRows(csvText);
-  if (parsed.length <= 1) return [];
+  if (parsed.length === 0) return [];
 
-  const [, ...dataRows] = parsed;
+  const bannerDate = extractDateFromBanner(parsed);
+
+  const headerRowIndex = parsed.findIndex((row) => {
+    const line = row.join(' ');
+    return (
+      line.includes('ವ್ಯಾಜ್ಯ ಸಂಖ್ಯೆ') ||
+      line.includes('ಕ್ರ.ಸಂ') ||
+      line.toLowerCase().includes('case no')
+    );
+  });
+
+  const dataRows =
+    headerRowIndex >= 0 ? parsed.slice(headerRowIndex + 1) : parsed.slice(1);
+
   return dataRows
-    .map((cols, index) => ({
-      slNo: cols[0] || index + 1,
-      caseNo: cols[1] || '',
-      petitioner: cols[2] || '',
-      respondent: cols[3] || '',
-      stage: cols[4] || '',
-      nextDate: cols[5] || '',
-    }))
-    .filter((row) => row.caseNo || row.petitioner || row.respondent);
+    .map((cols, index) => {
+      const cleaned = cols.map((c) => c.trim());
+      const slNo = cleaned[0] || '';
+      const caseNo = cleaned[1] || '';
+      const petitioner = cleaned[2] || '';
+      const respondent = cleaned[3] || '';
+      const stage = cleaned[4] || '';
+      const nextDate = cleaned[5] || bannerDate;
+
+      const hasValidSlNo = /^\d+$/.test(slNo);
+      const looksLikeCaseNo = /[0-9/]/.test(caseNo);
+
+      if (!looksLikeCaseNo && !hasValidSlNo) {
+        return null;
+      }
+
+      if (!caseNo && !petitioner && !respondent) {
+        return null;
+      }
+
+      return {
+        slNo: slNo || index + 1,
+        caseNo,
+        petitioner,
+        respondent,
+        stage,
+        nextDate,
+      };
+    })
+    .filter((row): row is CourtCase => row !== null);
 }
 
 export default function CourtPage() {
   const { locale } = useLanguage();
   const [casesData, setCasesData] = useState<CourtCase[]>(FALLBACK_CASES_DATA);
   const [isLoading, setIsLoading] = useState<boolean>(Boolean(SHEET_CSV_URL));
+  const [sheetError, setSheetError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDate, setSelectedDate] = useState('all');
 
-  useEffect(() => {
-    if (!SHEET_CSV_URL) return;
+  const fetchSheetData = useCallback(async (signal?: AbortSignal) => {
+    const trimmedUrl = SHEET_CSV_URL.trim();
+    if (!trimmedUrl) {
+      setIsLoading(false);
+      return;
+    }
 
-    let active = true;
     setIsLoading(true);
+    setSheetError(null);
 
-    fetch(SHEET_CSV_URL, { cache: 'no-store' })
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to load Google Sheet CSV');
-        return res.text();
-      })
-      .then((csvText) => {
-        if (!active) return;
-        const mapped = mapCsvToCases(csvText);
-        if (mapped.length > 0) {
-          setCasesData(mapped);
-        }
-      })
-      .catch(() => {
-        // Keeps FALLBACK_CASES_DATA if fetch fails
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
+    try {
+      const res = await fetch(trimmedUrl, { cache: 'no-store', signal });
+      if (!res.ok) {
+        throw new Error(`Sheet request failed (${res.status})`);
+      }
+      const csvText = await res.text();
+      const mapped = mapCsvToCases(csvText);
+      if (mapped.length > 0) {
+        setCasesData(mapped);
+      } else {
+        setSheetError('Published sheet returned no case rows; showing fallback records.');
+      }
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError') return;
+      setSheetError('Unable to fetch live Google Sheet CSV; showing fallback records.');
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    if (!SHEET_CSV_URL.trim()) return;
+    const controller = new AbortController();
+    fetchSheetData(controller.signal);
+    return () => controller.abort();
+  }, [fetchSheetData]);
 
   const uniqueDates = useMemo(() => {
     const dates = casesData
       .map((item) => item.nextDate.trim())
-      .filter((d) => d.length > 0);
+      .filter((d) => d.length > 0 && d !== '-');
     return Array.from(new Set(dates));
   }, [casesData]);
 
@@ -246,23 +306,43 @@ export default function CourtPage() {
       <div className="max-w-7xl mx-auto my-6 px-3 sm:px-5 lg:px-6">
         <div className="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
           {/* Header Theme */}
-          <div className="bg-gradient-to-r from-red-950 via-rose-950 to-stone-950 text-white p-5 flex items-center gap-3 border-b border-rose-900/40">
-            <Gavel className="w-5 h-5 text-amber-400 shrink-0" />
-            <div>
-              <h2 className="text-lg sm:text-xl font-bold tracking-wide">
-                {locale === 'kn'
-                  ? 'ಲೈವ್ ಸಮಯದ ಪ್ರಕರಣಗಳ ಪಟ್ಟಿ ಮತ್ತು ಪ್ರಕರಣ ಟ್ರ್ಯಾಕರ್ (2026)'
-                  : 'Live Cause List & Case Tracker (2026)'}
-              </h2>
-              <p className="text-xs text-rose-200/80 mt-0.5">
-                {locale === 'kn'
-                  ? 'ಪ್ರಕರಣ ಸಂಖ್ಯೆ, ಅರ್ಜಿದಾರರು, ಪ್ರತಿವಾದಿಗಳು, ಹಂತ ಅಥವಾ ದಿನಾಂಕದ ಮೂಲಕ ಹುಡುಕಿ'
-                  : 'Search cases by Case Number, Petitioner, Respondents, Stage, or Date'}
-              </p>
+          <div className="bg-gradient-to-r from-red-950 via-rose-950 to-stone-950 text-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-rose-900/40">
+            <div className="flex items-center gap-3">
+              <Gavel className="w-5 h-5 text-amber-400 shrink-0" />
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold tracking-wide">
+                  {locale === 'kn'
+                    ? 'ಲೈವ್ ಸಮಯದ ಪ್ರಕರಣಗಳ ಪಟ್ಟಿ ಮತ್ತು ಪ್ರಕರಣ ಟ್ರ್ಯಾಕರ್ (2026)'
+                    : 'Live Cause List & Case Tracker (2026)'}
+                </h2>
+                <p className="text-xs text-rose-200/80 mt-0.5">
+                  {locale === 'kn'
+                    ? 'ಪ್ರಕರಣ ಸಂಖ್ಯೆ, ಅರ್ಜಿದಾರರು, ಪ್ರತಿವಾದಿಗಳು, ಹಂತ ಅಥವಾ ದಿನಾಂಕದ ಮೂಲಕ ಹುಡುಕಿ'
+                    : 'Search cases by Case Number, Petitioner, Respondents, Stage, or Date'}
+                </p>
+              </div>
             </div>
+
+            {SHEET_CSV_URL.trim() && (
+              <button
+                type="button"
+                onClick={() => fetchSheetData()}
+                disabled={isLoading}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-amber-300 transition-colors disabled:opacity-50 cursor-pointer shrink-0"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+                <span>{locale === 'kn' ? 'ರಿಫ್ರೆಶ್' : 'Refresh Sheet'}</span>
+              </button>
+            )}
           </div>
 
           <div className="p-5 sm:p-6 bg-white">
+            {sheetError && (
+              <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-950">
+                {sheetError}
+              </div>
+            )}
+
             {/* Search and Filter Inputs */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-5">
               <div className="md:col-span-7 relative">
@@ -315,8 +395,8 @@ export default function CourtPage() {
               <table className="w-full text-left text-sm text-slate-700">
                 <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase font-bold text-slate-600">
                   <tr>
-                    <th className="px-4 py-3 w-16">SL. NO.</th>
-                    <th className="px-4 py-3">CASE NO.</th>
+                    <th className="px-2.5 sm:px-3 py-3 w-12 text-[11px]">SL. NO.</th>
+                    <th className="px-3 py-3 w-36 sm:w-44">CASE NO.</th>
                     <th className="px-4 py-3">PETITIONER</th>
                     <th className="px-4 py-3">RESPONDENTS</th>
                     <th className="px-4 py-3">STAGE</th>
@@ -333,16 +413,18 @@ export default function CourtPage() {
                   ) : filteredCases.length > 0 ? (
                     filteredCases.map((item, idx) => (
                       <tr key={`${item.caseNo}-${item.slNo}-${idx}`} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="px-4 py-3 text-slate-400 font-semibold text-xs">{item.slNo}</td>
-                        <td className="px-4 py-3 font-bold text-slate-900 text-sm">{item.caseNo}</td>
-                        <td className="px-4 py-3 font-medium text-blue-600 text-sm">{item.petitioner}</td>
-                        <td className="px-4 py-3 font-medium text-slate-900 text-sm">{item.respondent}</td>
+                        <td className="px-2.5 sm:px-3 py-3 text-slate-400 font-semibold text-[11px]">{item.slNo}</td>
+                        <td className="px-3 py-3 w-36 sm:w-44 font-bold text-slate-900 text-xs sm:text-sm whitespace-pre-line break-words">
+                          {item.caseNo}
+                        </td>
+                        <td className="px-4 py-3 font-medium text-blue-600 text-sm whitespace-pre-line">{item.petitioner}</td>
+                        <td className="px-4 py-3 font-medium text-slate-900 text-sm whitespace-pre-line">{item.respondent}</td>
                         <td className="px-4 py-3">
                           <span
                             className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                              item.stage === 'Order'
+                              item.stage.toLowerCase() === 'order'
                                 ? 'bg-amber-100 text-amber-900'
-                                : item.stage === 'Evidence'
+                                : item.stage.toLowerCase() === 'evidence'
                                   ? 'bg-orange-100 text-orange-900'
                                   : 'bg-yellow-100 text-yellow-900'
                             }`}
