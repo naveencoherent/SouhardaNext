@@ -132,7 +132,7 @@ export default function EducationPage() {
             <div className="lg:col-span-5 space-y-3">
               <div className="aspect-[4/3] w-full rounded-lg overflow-hidden bg-slate-200 border border-slate-200">
                 <img
-                  src="/images/education/dcbm-poster-en.jpg"
+                  src="/images/education/Education.webp"
                   alt="8th Batch DCBM Course - Karnataka State Souharda Federal Co-operative Ltd."
                   className="w-full h-full object-cover"
                 />
