@@ -21,7 +21,7 @@ interface NoticeBoard {
 }
 
 // ============================================================================
-// EASY CONFIGURATION: Edit or add Circulars, Recruitment & Tenders here
+// EASY CONFIGURATION: Edit or add Circulars, Notice Board & Tenders here
 // ============================================================================
 const COMPLIANCE_BOARDS: NoticeBoard[] = [
   {
@@ -55,8 +55,8 @@ const COMPLIANCE_BOARDS: NoticeBoard[] = [
     ],
   },
   {
-    id: "recruitment",
-    title: "Recruitment",
+    id: "notice-board",
+    title: "Notice Board",
     accentColor: "blue",
     buttonLabel: "View Updates",
     buttonHref: "/regulatory/orders",
@@ -153,7 +153,7 @@ function getItemTextColor(highlight?: NoticeItem["highlight"]) {
 
 function getBoardIcon(id: string) {
   if (id === "circulars") return <FileText className="w-5 h-5" />;
-  if (id === "recruitment") return <Users className="w-5 h-5" />;
+  if (id === "notice-board") return <Users className="w-5 h-5" />;
   return <Megaphone className="w-5 h-5" />;
 }
 
@@ -185,7 +185,7 @@ export default function ComplianceSection() {
             Compliance Matters: Stay Informed on Organisation Policies
           </h2>
           <p className="text-sm text-slate-200 mt-2">
-            Official Circulars, Recruitment Notices &amp; Tender Announcements under the Karnataka Souharda Sahakari Act, 1997
+            Official Circulars, Notice Board Notices &amp; Tender Announcements under the Karnataka Souharda Sahakari Act, 1997
           </p>
         </div>
 
