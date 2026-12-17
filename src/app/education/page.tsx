@@ -92,12 +92,6 @@ export default function EducationPage() {
       "8th Batch (Starting 01 August 2026) — Karnataka State Souharda Federal Co-operative Ltd.",
   };
 
-  const scrollToSyllabus = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    const el = document.getElementById("course-syllabus");
-    el?.scrollIntoView({ behavior: "smooth" });
-  };
-
   return (
     <div className="min-h-screen bg-slate-100 text-slate-800 pb-14">
       {/* Education Section Banner */}
@@ -177,61 +171,54 @@ export default function EducationPage() {
               <div className="flex flex-wrap gap-2.5 pt-1">
                 <a
                   href="/documents/education/kssfcl_dcbm_application.pdf"
-                  download
+                  download="kssfcl_dcbm_application.pdf"
                   className="inline-flex items-center px-4 py-2 rounded-md text-xs sm:text-sm font-semibold bg-amber-400 text-slate-950 hover:bg-amber-500 transition"
                 >
                   Download Application
                 </a>
                 <a
                   href="/documents/education/dcbm_poster_english.pdf"
-                  download
+                  download="dcbm_poster_english.pdf"
                   className="inline-flex items-center px-4 py-2 rounded-md text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
                 >
                   Flyer (English PDF)
                 </a>
                 <a
                   href="/documents/education/dcbm_poster_k.pdf"
-                  download
+                  download="dcbm_poster_k.pdf"
                   className="inline-flex items-center px-4 py-2 rounded-md text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
                 >
                   Flyer (ಕನ್ನಡ PDF)
                 </a>
-                <a
-                  href="#course-syllabus"
-                  onClick={scrollToSyllabus}
-                  className="inline-flex items-center px-4 py-2 rounded-md text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 transition"
-                >
-                  Course Syllabus
-                </a>
               </div>
 
               {/* 3 Stat Boxes */}
-            <div className="grid grid-cols-3 gap-3 pt-2">
-  <div className="border border-slate-200 rounded-lg p-3 text-center bg-slate-50/60">
-    <div className="text-base sm:text-lg font-extrabold text-slate-900">
-      6 Months
-    </div>
-    <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mt-0.5">
-      Duration
-    </div>
-  </div>
-  <div className="border border-slate-200 rounded-lg p-3 text-center bg-slate-50/60">
-    <div className="text-base sm:text-lg font-extrabold text-emerald-700 animate-pulse">
-      ₹ 9,558
-    </div>
-    <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mt-0.5">
-      Total Fee (Incl. GST)
-    </div>
-  </div>
-  <div className="border border-slate-200 rounded-lg p-3 text-center bg-slate-50/60">
-    <div className="text-base sm:text-lg font-extrabold text-slate-900">
-      NCCT New Delhi
-    </div>
-    <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mt-0.5">
-      Certificate &amp; Marks Card
-    </div>
-  </div>
-</div>
+              <div className="grid grid-cols-3 gap-3 pt-2">
+                <div className="border border-slate-200 rounded-lg p-3 text-center bg-slate-50/60">
+                  <div className="text-base sm:text-lg font-extrabold text-slate-900">
+                    6 Months
+                  </div>
+                  <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mt-0.5">
+                    Duration
+                  </div>
+                </div>
+                <div className="border border-slate-200 rounded-lg p-3 text-center bg-slate-50/60">
+                  <div className="text-base sm:text-lg font-extrabold text-emerald-700 animate-pulse">
+                    ₹ 9,558
+                  </div>
+                  <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mt-0.5">
+                    Total Fee (Incl. GST)
+                  </div>
+                </div>
+                <div className="border border-slate-200 rounded-lg p-3 text-center bg-slate-50/60">
+                  <div className="text-base sm:text-lg font-extrabold text-slate-900">
+                    NCCT New Delhi
+                  </div>
+                  <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mt-0.5">
+                    Certificate &amp; Marks Card
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -342,7 +329,7 @@ export default function EducationPage() {
                   <li>
                     <a
                       href="/documents/education/kssfcl_dcbm_application.pdf"
-                      download
+                      download="kssfcl_dcbm_application.pdf"
                       className="text-slate-700 hover:text-blue-700 hover:underline"
                     >
                       DCBM 8th Batch Application Form (PDF)
