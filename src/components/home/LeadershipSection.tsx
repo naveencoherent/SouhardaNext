@@ -31,7 +31,7 @@ const directors: Director[] = [
   { name: 'Smt. Shailaja Tapali', role: 'Director', location: 'Kalaburagi', image: '/souharda/Director/2022/14Smt_Shailaja_Tapali.jpg' },
   { name: 'Sri Mallikarjuna A. Horakere', role: 'Director', location: 'Kalaburagi', image: '/souharda/Director/2022/15Sri_Mallikarjuna_Ajjappa_Horakere.jpg' },
   { name: 'Sri M R Prabhudev', role: 'Director', location: 'Davangere', image: '/souharda/Director/2022/16Sri_Prabhudev.jpg' },
-  { name: 'Sri H J Hanumantha Shetty', role: 'Director', location: 'Bellary', image: '/souharda/Director/2022/17ri_H_J_Hanumanthaiah.jpg' },
+  { name: 'Sri H. J. Hanumanthaiah', role: 'Director', location: 'Bellary', image: '/souharda/Director/2022/17ri_H_J_Hanumanthaiah.jpg' },
   { name: 'Sri Raghurama Reddy', role: 'Director', location: 'Chitradurga', image: '/souharda/Director/2022/18Sri_Raghurama_Reddy.jpg' },
   { name: 'Sri C P Vijay', role: 'Director', location: 'Tumakuru', image: '/souharda/Director/2022/19Sri_C_P_Vijay.jpg' },
   { name: 'Sri Mohandas J Naik', role: 'Director', location: 'Uttara Kannada', image: '/souharda/Director/2022/20Sri_Mohandas_J_Naik.jpg' },
