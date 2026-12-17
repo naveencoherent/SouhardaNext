@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 interface EducationHeaderConfig {
@@ -176,12 +175,6 @@ export default function EducationPage() {
 
               {/* Action Buttons */}
               <div className="flex flex-wrap gap-2.5 pt-1">
-                <Link
-                  href="/regulatory/circulars"
-                  className="inline-flex items-center px-4 py-2 rounded-md text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition"
-                >
-                  View Notification
-                </Link>
                 <a
                   href="/documents/education/kssfcl_dcbm_application.pdf"
                   download
@@ -213,32 +206,32 @@ export default function EducationPage() {
               </div>
 
               {/* 3 Stat Boxes */}
-              <div className="grid grid-cols-3 gap-3 pt-2">
-                <div className="border border-slate-200 rounded-lg p-3 text-center bg-slate-50/60">
-                  <div className="text-base sm:text-lg font-extrabold text-slate-900">
-                    6 Months
-                  </div>
-                  <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mt-0.5">
-                    Duration
-                  </div>
-                </div>
-                <div className="border border-slate-200 rounded-lg p-3 text-center bg-slate-50/60">
-                  <div className="text-base sm:text-lg font-extrabold text-slate-900">
-                    ₹ 9,558
-                  </div>
-                  <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mt-0.5">
-                    Total Fee (Incl. GST)
-                  </div>
-                </div>
-                <div className="border border-slate-200 rounded-lg p-3 text-center bg-slate-50/60">
-                  <div className="text-base sm:text-lg font-extrabold text-slate-900">
-                    NCCT New Delhi
-                  </div>
-                  <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mt-0.5">
-                    Certificate &amp; Marks Card
-                  </div>
-                </div>
-              </div>
+            <div className="grid grid-cols-3 gap-3 pt-2">
+  <div className="border border-slate-200 rounded-lg p-3 text-center bg-slate-50/60">
+    <div className="text-base sm:text-lg font-extrabold text-slate-900">
+      6 Months
+    </div>
+    <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mt-0.5">
+      Duration
+    </div>
+  </div>
+  <div className="border border-slate-200 rounded-lg p-3 text-center bg-slate-50/60">
+    <div className="text-base sm:text-lg font-extrabold text-emerald-700 animate-pulse">
+      ₹ 9,558
+    </div>
+    <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mt-0.5">
+      Total Fee (Incl. GST)
+    </div>
+  </div>
+  <div className="border border-slate-200 rounded-lg p-3 text-center bg-slate-50/60">
+    <div className="text-base sm:text-lg font-extrabold text-slate-900">
+      NCCT New Delhi
+    </div>
+    <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mt-0.5">
+      Certificate &amp; Marks Card
+    </div>
+  </div>
+</div>
             </div>
           </div>
         </div>
@@ -347,12 +340,13 @@ export default function EducationPage() {
                     </span>
                   </li>
                   <li>
-                    <Link
-                      href="/regulatory/circulars"
+                    <a
+                      href="/documents/education/kssfcl_dcbm_application.pdf"
+                      download
                       className="text-slate-700 hover:text-blue-700 hover:underline"
                     >
-                      View Circulars &amp; Notifications
-                    </Link>
+                      DCBM 8th Batch Application Form (PDF)
+                    </a>
                   </li>
                 </ul>
               </div>
