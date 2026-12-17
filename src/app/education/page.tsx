@@ -1,289 +1,389 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Image from 'next/image';
-import { Megaphone, Download, BookOpen, Clock, FileText } from 'lucide-react';
-import { useLanguage } from '@/context/LanguageContext';
-import EducationHero from '@/components/common/EducationHero';
+import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+interface EducationHeaderConfig {
+  badge: string;
+  title: string;
+  subtitle: string;
+}
+
+const EDUCATION_HEADERS: Record<string, EducationHeaderConfig> = {
+  "/education": {
+    badge: "Co-operative Education Wing",
+    title: "Diploma in Co-operation & Banking Management",
+    subtitle:
+      "8th Batch (Starting 01 August 2026) — Karnataka State Souharda Federal Co-operative Ltd.",
+  },
+  "/education/swabhimani-sahakari": {
+    badge: "Co-operative Education Wing",
+    title: "Swabhimani Sahakari",
+    subtitle:
+      "Official Monthly Journal of Karnataka State Souharda Federal Co-operative Ltd. (2011 - 2026)",
+  },
+  "/education/publications": {
+    badge: "Co-operative Education Wing",
+    title: "Publications",
+    subtitle:
+      "Books, Manuals, and Reference Materials — Karnataka State Souharda Federal Co-operative Ltd.",
+  },
+  "/education/training": {
+    badge: "Co-operative Education Wing",
+    title: "Training Programmes",
+    subtitle:
+      "Capacity Building & Skill Development for Souharda Co-operatives",
+  },
+  "/education/study-materials": {
+    badge: "Co-operative Education Wing",
+    title: "Study Materials",
+    subtitle:
+      "Course Notes & Reference Guides — Co-operative Education Wing",
+  },
+};
+
+const SYLLABUS_PAPERS = [
+  {
+    title: "Paper I: Co-operative Environment",
+    description:
+      "History, principles, and the Karnataka Souharda Sahakari Act, 1997.",
+  },
+  {
+    title: "Paper II: Banking Operations",
+    description:
+      "Core banking, digital payments, and credit management.",
+  },
+  {
+    title: "Paper III: Co-operative Accounts",
+    description:
+      "Accounting standards, audit procedures, and statutory compliance.",
+  },
+  {
+    title: "Paper IV: Management & IT",
+    description:
+      "HR management and use of IT in co-operatives.",
+  },
+];
+
+const POSTER_HIGHLIGHTS = [
+  "Redesigned 8th Batch DCBM course commencing from 01 August 2026.",
+  "Conducted by MOU with RICM Bengaluru (a subsidiary of NCCT New Delhi).",
+  "Recognition, certificate, and marks card issued by NCCT New Delhi.",
+  "Supports promotion eligibility for working staff, employment opportunities in the cooperative sector, and entry for non-member youth, directors, and members.",
+  "Forms available at www.souharda.coop, KSSFCL Head Office, Divisional Offices (Bengaluru, Mysuru, Belagavi, Kalaburagi), District Offices, and RICM (near Devegowda Petrol Bunk, Padmanabhanagar, Bengaluru).",
+];
+
+const FEE_ROWS = [
+  { label: "Application Fee (₹ 100 + 18% GST)", amount: "₹ 118" },
+  { label: "Course Fee (₹ 8,000 + 18% GST)", amount: "₹ 9,440" },
+];
 
 export default function EducationPage() {
-  const { locale } = useLanguage();
+  const pathname = usePathname() || "/education";
+  const normalizedPath =
+    pathname.length > 1 && pathname.endsWith("/")
+      ? pathname.slice(0, -1)
+      : pathname;
+
+  const header = EDUCATION_HEADERS[normalizedPath] ?? {
+    badge: "Co-operative Education Wing",
+    title: "Diploma in Co-operation & Banking Management",
+    subtitle:
+      "8th Batch (Starting 01 August 2026) — Karnataka State Souharda Federal Co-operative Ltd.",
+  };
+
+  const scrollToSyllabus = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const el = document.getElementById("course-syllabus");
+    el?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-800">
-      {/* 1. HERO BANNER */}
-      <EducationHero
-        badgeText={
-          locale === 'kn' ? 'ಸಹಕಾರ ಶಿಕ್ಷಣ ವಿಭಾಗ' : 'Co-operative Education Wing'
-        }
-        title={locale === 'kn' ? 'ವೃತ್ತಿಪರ ಕೋರ್ಸ್‌ಗಳು' : 'Professional Courses'}
-        subtitle={
-          locale === 'kn'
-            ? 'ಸಹಕಾರ ಮತ್ತು ಬ್ಯಾಂಕಿಂಗ್ ನಿರ್ವಹಣೆಯಲ್ಲಿ ಡಿಪ್ಲೊಮಾ (DCBM)'
-            : 'Diploma in Cooperation and Banking Management (DCBM)'
-        }
-        imageSrc="/images/Education/Education.webp"
-      />
-
-      {/* 2. OVERVIEW SECTION WITH FIXED IMAGE LAYOUT */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs">
-          
-          {/* Left Column: Image Container (Matching standard aspect ratio) */}
-          <div className="lg:col-span-5 relative w-full aspect-[4/3] rounded-2xl overflow-hidden border border-slate-100 bg-white shadow-xs">
-            <Image
-              src="/images/Education/Education.webp"
-              alt="DCBM Education Program"
-              fill
-              className="object-cover"
-              priority
-            />
-          </div>
-
-          {/* Right Column: Content */}
-          <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
-            <div className="space-y-4">
-              <div>
-                <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100 shadow-2xs">
-                  {locale === 'kn'
-                    ? 'ಸಹಕಾರ ಶಿಕ್ಷಣ ವಿಭಾಗ'
-                    : "EMPOWERING KARNATAKA'S NEW GENERATION OF COOPERATORS"}
-                </span>
-              </div>
-
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-amber-600 tracking-tight uppercase">
-                {locale === 'kn'
-                  ? 'ಸಹಕಾರ ಮತ್ತು ಬ್ಯಾಂಕಿಂಗ್ ನಿರ್ವಹಣೆಯಲ್ಲಿ ಡಿಪ್ಲೊಮಾ (DCBM)'
-                  : 'DIPLOMA IN COOPERATION & BANKING MANAGEMENT'}
-              </h1>
-
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                {locale === 'kn'
-                  ? 'DCBM ಕೋರ್ಸ್ ಅನ್ನು ನೌಕರರು ಮತ್ತು ಉದಯೋನ್ಮುಖ ವೃತ್ತಿಪರರಿಗೆ ಸಹಕಾರ ಕಾಯ್ದೆಗಳು, ಆಧುನಿಕ ಬ್ಯಾಂಕಿಂಗ್ ಪದ್ಧತಿಗಳು ಮತ್ತು ನಿರ್ವಹಣಾ ತಂತ್ರಗಳಲ್ಲಿ ವಿಶೇಷ ಜ್ಞಾನವನ್ನು ನೀಡಲು ವಿನ್ಯಾಸಗೊಳಿಸಲಾಗಿದೆ.'
-                  : 'The DCBM course is designed to equip employees and aspiring professionals with specialized knowledge in cooperative laws, modern banking practices, and management techniques.'}
-              </p>
-
-              <div className="border-l-4 border-amber-500 bg-amber-50/60 rounded-r-xl p-3.5 sm:p-4 text-xs sm:text-sm text-slate-800 shadow-2xs">
-                <span className="font-extrabold text-amber-900">
-                  {locale === 'kn' ? 'ಉದ್ದೇಶ: ' : 'Purpose: '}
-                </span>
-                {locale === 'kn'
-                  ? 'ಸಹಕಾರ ಸಂಘಗಳ ದೈನಂದಿನ ಕಾರ್ಯನಿರ್ವಹಣೆಯನ್ನು ಸುಗಮಗೊಳಿಸಲು ಮತ್ತು ಉದ್ಯೋಗಿಗಳ ವೃತ್ತಿಪರ ಕೌಶಲ್ಯವನ್ನು ಹೆಚ್ಚಿಸಲು ರೂಪಿಸಲಾದ ತರಬೇತಿ.'
-                  : 'Structured weekend contact classes designed specifically for working professionals to upgrade operational and statutory capabilities.'}
-              </div>
-
-              <div className="flex flex-wrap gap-2.5 pt-1">
-                <a
-                  href="#notification"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition-all shadow-2xs"
-                >
-                  <Megaphone className="w-3.5 h-3.5" />
-                  {locale === 'kn' ? 'ಅಧಿಸೂಚನೆ ನೋಡಿ' : 'View Notification'}
-                </a>
-                <a
-                  href="#application"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-lg text-xs font-bold transition-all shadow-2xs"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  {locale === 'kn' ? 'ಅರ್ಜಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ' : 'Download Application'}
-                </a>
-                <a
-                  href="#syllabus"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50 rounded-lg text-xs font-bold transition-all shadow-2xs"
-                >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  {locale === 'kn' ? 'ಪಠ್ಯಕ್ರಮ' : 'Course Syllabus'}
-                </a>
-              </div>
-            </div>
-
-            {/* Metrics Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-              <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-center shadow-2xs">
-                <div className="text-xl sm:text-2xl font-black text-slate-900">6 Months</div>
-                <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mt-1">
-                  {locale === 'kn' ? 'ಕೋರ್ಸ್ ಅವಧಿ' : 'DURATION'}
-                </div>
-              </div>
-
-              <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-center shadow-2xs">
-                <div className="text-xl sm:text-2xl font-black text-slate-900">₹ 5,600</div>
-                <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mt-1">
-                  {locale === 'kn' ? 'ಒಟ್ಟು ಶುಲ್ಕ' : 'TOTAL FEE'}
-                </div>
-              </div>
-
-              <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-center shadow-2xs">
-                <div className="text-xl sm:text-2xl font-black text-slate-900">4 Papers</div>
-                <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mt-1">
-                  {locale === 'kn' ? 'ಪಠ್ಯಕ್ರಮ' : 'SYLLABUS'}
-                </div>
-              </div>
-            </div>
-
-          </div>
+    <div className="min-h-screen bg-slate-100 text-slate-800 pb-14">
+      {/* Education Section Banner */}
+      <section className="relative bg-[#173b2c] text-white py-11 px-4 sm:px-6 lg:px-8 overflow-hidden border-b-2 border-amber-400">
+        <div
+          className="absolute inset-0 opacity-15 pointer-events-none"
+          style={{
+            backgroundImage:
+              "radial-gradient(#d1fae5 1px, transparent 1px), radial-gradient(#064e3b 1px, #173b2c 1px)",
+            backgroundSize: "28px 28px",
+            backgroundPosition: "0 0, 14px 14px",
+          }}
+        />
+        <div className="relative max-w-5xl mx-auto text-center">
+          <span className="inline-block text-[11px] font-semibold uppercase tracking-widest bg-white/10 border border-white/20 text-amber-200 px-3.5 py-1 rounded-full mb-3">
+            {header.badge}
+          </span>
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-wide uppercase">
+            {header.title}
+          </h1>
+          <p className="mt-2 text-xs sm:text-sm text-emerald-100/90 max-w-2xl mx-auto">
+            {header.subtitle}
+          </p>
         </div>
       </section>
 
-      {/* 3. SYLLABUS & SIDEBAR CONTENT */}
-      <section className="pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          
-          {/* Left Column: Syllabus */}
-          <div className="lg:col-span-8 space-y-6">
-            <div id="syllabus" className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
-              <h3 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">
-                {locale === 'kn' ? 'ಕೋರ್ಸ್ ಪಠ್ಯಕ್ರಮ' : 'Course Syllabus'}
-              </h3>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 space-y-6">
+        {/* Hero Course Overview Card */}
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-7">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left Image */}
+            <div className="lg:col-span-5 space-y-3">
+              <div className="aspect-[4/3] w-full rounded-lg overflow-hidden bg-slate-200 border border-slate-200">
+                <img
+                  src="/images/education/dcbm-poster-en.jpg"
+                  alt="8th Batch DCBM Course - Karnataka State Souharda Federal Co-operative Ltd."
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600">
+                <span className="font-semibold text-slate-800">
+                  Application to be sent to:{" "}
+                </span>
+                Karnataka State Souharda Federal Co-operative Limited, Souharda
+                Sahakari Soudha, No. 68, 18th Cross, Margosa Road,
+                Malleswaram, Bengaluru - 560 055.
+              </div>
+            </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 bg-slate-50 border border-slate-100 rounded-xl space-y-1">
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900">
-                    {locale === 'kn' ? 'ಪತ್ರಿಕೆ I: ಸಹಕಾರ ಪರಿಸರ' : 'Paper I: Co-operative Environment'}
-                  </h4>
-                  <p className="text-xs text-slate-500">
-                    {locale === 'kn'
-                      ? 'ಇತಿಹಾಸ, ತತ್ವಗಳು ಮತ್ತು ಕರ್ನಾಟಕ ಸೌಹಾರ್ದ ಸಹಕಾರಿ ಕಾಯ್ದೆ, ೧೯೯೭.'
-                      : 'History, Principles, and the Karnataka Souharda Sahakari Act, 1997.'}
-                  </p>
-                </div>
-
-                <div className="p-4 bg-slate-50 border border-slate-100 rounded-xl space-y-1">
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900">
-                    {locale === 'kn' ? 'ಪತ್ರಿಕೆ II: ಬ್ಯಾಂಕಿಂಗ್ ಕಾರ್ಯಚಟುವಟಿಕೆಗಳು' : 'Paper II: Banking Operations'}
-                  </h4>
-                  <p className="text-xs text-slate-500">
-                    {locale === 'kn'
-                      ? 'ಕೋರ್ ಬ್ಯಾಂಕಿಂಗ್, ಡಿಜಿಟಲ್ ಪಾವತಿಗಳು ಮತ್ತು ಸಾಲ ನಿರ್ವಹಣೆ.'
-                      : 'Core banking, digital payments, and credit management.'}
-                  </p>
-                </div>
-
-                <div className="p-4 bg-slate-50 border border-slate-100 rounded-xl space-y-1">
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900">
-                    {locale === 'kn' ? 'ಪತ್ರಿಕೆ III: ಸಹಕಾರ ಲೆಕ್ಕಪತ್ರಗಳು' : 'Paper III: Co-operative Accounts'}
-                  </h4>
-                  <p className="text-xs text-slate-500">
-                    {locale === 'kn'
-                      ? 'ಲೆಕ್ಕಪತ್ರ ಮಾನದಂಡಗಳು, ಆಡಿಟ್ ವಿಧಾನಗಳು ಮತ್ತು ಆಸ್ತಿ-ಹೊಣೆಗಾರಿಕೆ ಪಟ್ಟಿ ಅಂತಿಮಗೊಳಿಸುವಿಕೆ.'
-                      : 'Accounting standards, Audit procedures, and Balance Sheet finalization.'}
-                  </p>
-                </div>
-
-                <div className="p-4 bg-slate-50 border border-slate-100 rounded-xl space-y-1">
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900">
-                    {locale === 'kn' ? 'ಪತ್ರಿಕೆ IV: ನಿರ್ವಹಣೆ ಮತ್ತು ಮಾಹಿತಿ ತಂತ್ರಜ್ಞಾನ' : 'Paper IV: Management & IT'}
-                  </h4>
-                  <p className="text-xs text-slate-500">
-                    {locale === 'kn'
-                      ? 'ಮಾನವ ಸಂಪನ್ಮೂಲ ನಿರ್ವಹಣೆ ಮತ್ತು ಸಹಕಾರ ಸಂಘಗಳಲ್ಲಿ MIS ಬಳಕೆ.'
-                      : 'HR management and use of MIS in co-operatives.'}
-                  </p>
-                </div>
+            {/* Right Course Details */}
+            <div className="lg:col-span-7 space-y-4">
+              <div>
+                <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-amber-100 text-amber-900">
+                  8th Batch • Starting 01 August 2026
+                </span>
+                <h2 className="mt-2.5 text-xl sm:text-2xl font-extrabold text-slate-900 uppercase">
+                  Diploma in Co-operation &amp; Banking Management
+                </h2>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  Redesigned DCBM course for Souharda cooperative employees and
+                  youth, conducted by MOU with RICM Bengaluru (a subsidiary of
+                  NCCT New Delhi), with certificate and marks card issued by NCCT
+                  New Delhi.
+                </p>
               </div>
 
-              <div className="p-4 border-l-4 border-amber-400 bg-amber-50/50 rounded-r-xl flex items-start gap-3">
-                <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <div>
-                  <h5 className="text-xs font-bold text-slate-900">
-                    {locale === 'kn' ? 'ಸಂಪರ್ಕ ತರಗತಿಗಳು' : 'Contact Classes'}
-                  </h5>
-                  <p className="text-xs text-slate-600">
-                    {locale === 'kn'
-                      ? 'ಉದ್ಯೋಗಿಗಳಿಗೆ ಅನುಕೂಲವಾಗುವಂತೆ ೬ ತಿಂಗಳ ಅವಧಿಯಲ್ಲಿ ವಾರಾಂತ್ಯದ ತರಗತಿಗಳು (ಶನಿವಾರ ಮತ್ತು ಭಾನುವಾರ).'
-                      : 'Weekend sessions (Saturdays & Sundays) conducted over 6 months to support working professionals.'}
-                  </p>
+              <div className="bg-amber-50/80 border-l-4 border-amber-400 px-4 py-2.5 rounded-r text-xs sm:text-sm text-slate-700">
+                <span className="font-semibold text-slate-900">
+                  Eligibility &amp; Career Scope:{" "}
+                </span>
+                Promotion eligibility for staff working in Souharda
+                Cooperatives, employment opportunities in the cooperative field,
+                and open to members, directors, and non-member youth.
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap gap-2.5 pt-1">
+                <Link
+                  href="/regulatory/circulars"
+                  className="inline-flex items-center px-4 py-2 rounded-md text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition"
+                >
+                  View Notification
+                </Link>
+                <a
+                  href="/documents/education/kssfcl_dcbm_application.pdf"
+                  download
+                  className="inline-flex items-center px-4 py-2 rounded-md text-xs sm:text-sm font-semibold bg-amber-400 text-slate-950 hover:bg-amber-500 transition"
+                >
+                  Download Application
+                </a>
+                <a
+                  href="/documents/education/dcbm_poster_english.pdf"
+                  download
+                  className="inline-flex items-center px-4 py-2 rounded-md text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
+                >
+                  Flyer (English PDF)
+                </a>
+                <a
+                  href="/documents/education/dcbm_poster_k.pdf"
+                  download
+                  className="inline-flex items-center px-4 py-2 rounded-md text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
+                >
+                  Flyer (ಕನ್ನಡ PDF)
+                </a>
+                <a
+                  href="#course-syllabus"
+                  onClick={scrollToSyllabus}
+                  className="inline-flex items-center px-4 py-2 rounded-md text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 transition"
+                >
+                  Course Syllabus
+                </a>
+              </div>
+
+              {/* 3 Stat Boxes */}
+              <div className="grid grid-cols-3 gap-3 pt-2">
+                <div className="border border-slate-200 rounded-lg p-3 text-center bg-slate-50/60">
+                  <div className="text-base sm:text-lg font-extrabold text-slate-900">
+                    6 Months
+                  </div>
+                  <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mt-0.5">
+                    Duration
+                  </div>
+                </div>
+                <div className="border border-slate-200 rounded-lg p-3 text-center bg-slate-50/60">
+                  <div className="text-base sm:text-lg font-extrabold text-slate-900">
+                    ₹ 9,558
+                  </div>
+                  <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mt-0.5">
+                    Total Fee (Incl. GST)
+                  </div>
+                </div>
+                <div className="border border-slate-200 rounded-lg p-3 text-center bg-slate-50/60">
+                  <div className="text-base sm:text-lg font-extrabold text-slate-900">
+                    NCCT New Delhi
+                  </div>
+                  <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mt-0.5">
+                    Certificate &amp; Marks Card
+                  </div>
                 </div>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Right Column: Fees & Downloads */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
-              <div className="bg-amber-400 text-slate-950 font-bold px-6 py-3.5 text-xs sm:text-sm uppercase tracking-wider">
-                {locale === 'kn' ? 'ಶುಲ್ಕದ ವಿವರಗಳು' : 'Fees Structure'}
+        {/* Lower Section: Highlights + Syllabus (Left) & Fees/Contacts (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left 8 Columns */}
+          <div className="lg:col-span-8 space-y-6">
+            {/* Specialities of the Course */}
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+              <h3 className="text-lg font-bold text-slate-900 mb-3">
+                Specialities of the Course
+              </h3>
+              <ul className="space-y-2 text-xs sm:text-sm text-slate-700 list-disc pl-5">
+                {POSTER_HIGHLIGHTS.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Course Syllabus */}
+            <div
+              id="course-syllabus"
+              className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6"
+            >
+              <h3 className="text-lg font-bold text-slate-900 mb-4">
+                Course Syllabus
+              </h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {SYLLABUS_PAPERS.map((paper) => (
+                  <div
+                    key={paper.title}
+                    className="border border-slate-200 rounded-lg p-4 bg-slate-50/40"
+                  >
+                    <h4 className="text-sm font-bold text-slate-900">
+                      {paper.title}
+                    </h4>
+                    <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                      {paper.description}
+                    </p>
+                  </div>
+                ))}
               </div>
-              <div className="p-6 space-y-3 text-xs">
-                <div className="flex justify-between py-1.5 border-b border-slate-100">
-                  <span className="text-slate-600">{locale === 'kn' ? 'ಅರ್ಜಿ ಶುಲ್ಕ' : 'Application Fee'}</span>
-                  <span className="font-bold text-slate-900">₹ 100</span>
+
+              <div className="mt-4 bg-amber-50/90 border border-amber-200 rounded-lg px-4 py-3 text-xs text-slate-700">
+                <span className="font-bold text-amber-900">
+                  Contact Classes:{" "}
+                </span>
+                6-month DCBM program coordinated with RICM Bengaluru under NCCT
+                New Delhi certification.
+              </div>
+            </div>
+          </div>
+
+          {/* Right 4 Columns: Fees Structure + Deadlines & Contacts */}
+          <div className="lg:col-span-4 space-y-6">
+            {/* Fees Structure Card */}
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+              <div className="bg-amber-400 px-4 py-2.5">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-950">
+                  Fees Structure &amp; Payment
+                </h3>
+              </div>
+              <div className="p-4 space-y-2.5 text-xs sm:text-sm">
+                {FEE_ROWS.map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex items-center justify-between gap-2 py-1 border-b border-slate-100 last:border-none"
+                  >
+                    <span className="text-slate-600">{row.label}</span>
+                    <span className="font-semibold text-slate-800 shrink-0">
+                      {row.amount}
+                    </span>
+                  </div>
+                ))}
+                <div className="flex items-center justify-between pt-2 border-t border-slate-300 font-bold text-slate-900">
+                  <span>Total Payable</span>
+                  <span className="text-emerald-700">₹ 9,558</span>
                 </div>
-                <div className="flex justify-between py-1.5 border-b border-slate-100">
-                  <span className="text-slate-600">{locale === 'kn' ? 'ಕೋರ್ಸ್ ಶುಲ್ಕ' : 'Course Fee'}</span>
-                  <span className="font-bold text-slate-900">₹ 5,000</span>
+                <div className="pt-2 text-[11px] text-slate-600 space-y-1 bg-slate-50 p-2.5 rounded border border-slate-200">
+                  <p className="font-semibold text-slate-800">
+                    DD to Karnataka State Souharda Federal Co-operative Ltd.,
+                    Bengaluru or Online Payment:
+                  </p>
+                  <p>IDBI Bank A/C No: 0243102000014173</p>
+                  <p>IFSC Code: IBKL0000243 (Malleswaram Branch)</p>
                 </div>
-                <div className="flex justify-between py-1.5 border-b border-slate-100">
-                  <span className="text-slate-600">{locale === 'kn' ? 'ಪರೀಕ್ಷಾ ಶುಲ್ಕ' : 'Exam Fee'}</span>
-                  <span className="font-bold text-slate-900">₹ 500</span>
-                </div>
-                <div className="flex justify-between pt-2 text-sm font-extrabold text-slate-900">
-                  <span>{locale === 'kn' ? 'ಒಟ್ಟು ಶುಲ್ಕ' : 'Total'}</span>
-                  <span className="text-emerald-700">₹ 5,600</span>
-                </div>
-                <p className="text-[10px] text-slate-400 italic pt-2 border-t border-slate-100">
-                  {locale === 'kn'
-                    ? '* ಮಹಾಮಂಡಳದ ತೀರ್ಮಾನದಂತೆ ಶುಲ್ಕಗಳು ಬದಲಾವಣೆಗೆ ಒಳಪಟ್ಟಿರುತ್ತವೆ.'
-                    : '* Fees are subject to change as per Federation board decisions.'}
+              </div>
+            </div>
+
+            {/* Submission Deadline & Training Officers */}
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-4">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 mb-2">
+                  Application Schedule
+                </h3>
+                <ul className="space-y-2 text-xs">
+                  <li className="flex items-center justify-between gap-2 animate-pulse text-rose-700 font-semibold">
+                    <span>
+                      Last date for submission of application:{" "}
+                      <strong>24.07.2026</strong>
+                    </span>
+                    <span className="shrink-0 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">
+                      8th Batch
+                    </span>
+                  </li>
+                  <li>
+                    <Link
+                      href="/regulatory/circulars"
+                      className="text-slate-700 hover:text-blue-700 hover:underline"
+                    >
+                      View Circulars &amp; Notifications
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 space-y-1.5">
+                <h4 className="text-xs font-bold text-slate-800">
+                  For More Details
+                </h4>
+                <p className="text-xs text-slate-600">
+                  <strong>Mr. Babu Pathana</strong> (Training Officer):{" "}
+                  <a
+                    href="tel:9364702063"
+                    className="text-blue-700 hover:underline"
+                  >
+                    9364702063
+                  </a>
+                </p>
+                <p className="text-xs text-slate-600">
+                  <strong>Smt. Kavita R</strong> (Training Officer):{" "}
+                  <a
+                    href="tel:8884466722"
+                    className="text-blue-700 hover:underline"
+                  >
+                    8884466722
+                  </a>
                 </p>
               </div>
             </div>
-
-            <div id="notification" className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
-              <h4 className="text-xs sm:text-sm font-bold text-emerald-900 border-b border-slate-100 pb-2">
-                {locale === 'kn' ? 'ಇತ್ತೀಚಿನ ಅಧಿಸೂಚನೆಗಳು' : 'Latest Notifications'}
-              </h4>
-              <ul className="space-y-2.5 text-xs">
-                <li className="flex items-start justify-between gap-2">
-                  <div className="flex items-start gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
-                    <a
-                      href="/assets/docs/education/DCBM_Admission_Notification_2026.pdf"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-medium text-slate-700 hover:text-emerald-700 transition-colors"
-                    >
-                      {locale === 'kn' ? 'ಪ್ರವೇಶ ಅಧಿಸೂಚನೆ ೨೦೨೬' : 'Admission Notification 2026'}
-                    </a>
-                  </div>
-                  <span className="bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-xs shrink-0">
-                    {locale === 'kn' ? 'ಹೊಸದು' : 'New'}
-                  </span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
-                  <a
-                    href="/assets/docs/education/DCBM_Exam_Timetable.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-slate-700 hover:text-emerald-700 transition-colors"
-                  >
-                    {locale === 'kn' ? 'ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ - ಅಕ್ಟೋಬರ್ ೨೦೨೬' : 'Examination Time Table - Oct 2026'}
-                  </a>
-                </li>
-              </ul>
-
-              <div id="application" className="pt-3 border-t border-slate-100 space-y-2">
-                <h5 className="text-[11px] font-bold text-slate-800">
-                  {locale === 'kn' ? 'ಅರ್ಜಿ ನಮೂನೆಗಳು' : 'Download Forms'}
-                </h5>
-                <a
-                  href="/assets/docs/education/DCBM_Application_Form.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  download
-                  className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-white hover:bg-red-50 text-red-600 border border-red-200 rounded-xl text-xs font-bold transition-all shadow-2xs"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>{locale === 'kn' ? 'ಅರ್ಜಿ ನಮೂನೆ ಡೌನ್‌ಲೋಡ್' : 'Application Form'}</span>
-                </a>
-              </div>
-            </div>
-
           </div>
-
         </div>
-      </section>
-    </main>
+      </div>
+    </div>
   );
 }
