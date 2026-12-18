@@ -9,8 +9,8 @@ import directorsData from '@/data/directors.json';
 
 interface Director {
   id: number;
-  name: string;
-  designation: string;
+  name?: string;
+  designation?: string;
   image: string;
   region?: string;
   phone?: string;
@@ -20,7 +20,9 @@ interface Director {
   bioKn?: string;
 }
 
-const ALL_DIRECTORS: Director[] = directorsData as Director[];
+const ALL_DIRECTORS: Director[] = Array.isArray(directorsData)
+  ? (directorsData as Director[])
+  : [];
 
 export default function DirectorsPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -49,12 +51,15 @@ export default function DirectorsPage() {
   }, [selectedDirector]);
 
   const filteredDirectors = useMemo(() => {
-    return ALL_DIRECTORS.filter(
-      (d) =>
-        d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        d.designation.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (d.region && d.region.toLowerCase().includes(searchQuery.toLowerCase()))
-    );
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return ALL_DIRECTORS;
+
+    return ALL_DIRECTORS.filter((d) => {
+      const name = (d.name ?? '').toLowerCase();
+      const designation = (d.designation ?? '').toLowerCase();
+      const region = (d.region ?? '').toLowerCase();
+      return name.includes(query) || designation.includes(query) || region.includes(query);
+    });
   }, [searchQuery]);
 
   const handleSelectDirector = (director: Director) => {
@@ -82,7 +87,6 @@ export default function DirectorsPage() {
 
       {/* Clean Light Card Modal with Fixed Header & Internal Scroll */}
       <div className="relative z-10 w-full max-w-4xl max-h-[92vh] bg-white rounded-3xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
-        
         {/* Pinned Top Close Bar - Always Visible Above Navbar */}
         <div className="shrink-0 bg-slate-50 px-6 py-3.5 border-b border-slate-200 flex items-center justify-between">
           <button
@@ -107,17 +111,18 @@ export default function DirectorsPage() {
           {/* Dark Blue Header Banner */}
           <div className="bg-[#102A45] text-white pt-8 pb-6 px-6 text-center flex flex-col items-center">
             <h1 className="text-2xl sm:text-4xl font-bold tracking-tight">
-              {selectedDirector.name}
+              {selectedDirector.name || 'Director'}
             </h1>
             <p className="text-slate-300 text-sm sm:text-base font-normal mt-2 mb-6">
-              {selectedDirector.designation} {selectedDirector.region ? `| ${selectedDirector.region}` : ''}
+              {selectedDirector.designation || 'Board Member'}{' '}
+              {selectedDirector.region ? `| ${selectedDirector.region}` : ''}
             </p>
 
             {/* Profile Image */}
             <div className="relative w-36 h-40 sm:w-44 sm:h-48 rounded-2xl border-4 border-white bg-slate-200 shadow-xl overflow-hidden shrink-0">
               <Image
                 src={selectedDirector.image}
-                alt={selectedDirector.name}
+                alt={selectedDirector.name || 'Director'}
                 fill
                 unoptimized
                 className="object-cover object-top"
@@ -127,7 +132,6 @@ export default function DirectorsPage() {
 
           {/* Modal Body */}
           <div className="pt-8 pb-10 px-6 sm:px-12 max-w-3xl mx-auto space-y-6">
-            
             <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-slate-600">
               {selectedDirector.region && (
                 <div className="flex items-center gap-1.5 bg-slate-100 px-3.5 py-1.5 rounded-full font-medium">
@@ -148,7 +152,7 @@ export default function DirectorsPage() {
             {/* Dynamic Professional Journey Section */}
             <div className="space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed border-t border-slate-100 pt-6">
               <h3 className="font-extrabold text-slate-900 text-base">Professional Journey:</h3>
-              
+
               {/* Kannada Bio with HTML Line Breaks */}
               {selectedDirector.bioKn && (
                 <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-slate-800 text-sm leading-relaxed">
@@ -164,14 +168,14 @@ export default function DirectorsPage() {
                   dangerouslySetInnerHTML={{
                     __html:
                       selectedDirector.bio ||
-                      `${selectedDirector.name} serves as ${
+                      `${selectedDirector.name || 'This director'} serves as ${
                         selectedDirector.designation === 'President' || selectedDirector.designation === 'Vice - President'
                           ? 'the'
                           : 'a'
-                      } ${selectedDirector.designation} representing the ${
+                      } ${selectedDirector.designation || 'Director'} representing the ${
                         selectedDirector.region || 'Karnataka'
                       } region at Karnataka State Souharda Federal Cooperative Ltd. With dedicated leadership in cooperative governance, ${
-                        selectedDirector.name.replace(/^(Sri\.|Sri|Smt\.)\s*/, '').split(' ')[0]
+                        (selectedDirector.name || 'they').replace(/^(Sri\.|Sri|Smt\.)\s*/, '').split(' ')[0]
                       } plays a vital role in strengthening local cooperative institutions and driving socio-economic growth.`
                   }}
                 />
@@ -207,7 +211,6 @@ export default function DirectorsPage() {
                 </a>
               )}
             </div>
-
           </div>
         </div>
       </div>
@@ -216,12 +219,11 @@ export default function DirectorsPage() {
 
   return (
     <div className="relative min-h-screen bg-white text-slate-800 pb-16">
-      
       {/* Render Modal via Portal so it ALWAYS sits above the site header */}
       {mounted && modalContent ? createPortal(modalContent, document.body) : null}
 
       {/* BASE PAGE CONTENT */}
-      <div 
+      <div
         className="absolute inset-0 pointer-events-none z-0"
         style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h40v40H0z' fill='none'/%3E%3Cpath d='M0 40h40M40 0v40' fill='none' stroke='%23e2e8f0' stroke-width='1.5'/%3E%3C/svg%3E")`,
@@ -230,19 +232,18 @@ export default function DirectorsPage() {
       />
 
       <div className="relative z-10">
-        <PageHero 
+        <PageHero
           themeColor="blue"
           breadcrumbs={[
             { label: 'Home', href: '/' },
             { label: 'Souharda', href: '/souharda' },
             { label: 'Board of Directors' },
           ]}
-          title="BOARD OF DIRECTORS" 
-          subtitle="Meet the elected leadership body of Karnataka State Souharda Federal Cooperative Ltd." 
+          title="BOARD OF DIRECTORS"
+          subtitle="Meet the elected leadership body of Karnataka State Souharda Federal Cooperative Ltd."
         />
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-8">
-          
           {/* Search Input Bar */}
           <div className="bg-white/90 backdrop-blur-md p-3 rounded-2xl border border-slate-200/90 shadow-sm flex items-center gap-3 max-w-xl mx-auto">
             <Search className="w-5 h-5 text-slate-400 ml-2" />
@@ -256,54 +257,61 @@ export default function DirectorsPage() {
           </div>
 
           {/* Directors Card Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 justify-items-center">
-            {filteredDirectors.map((director) => {
-              return (
-                <div
-                  key={director.id}
-                  onClick={() => handleSelectDirector(director)}
-                  className="group cursor-pointer w-full max-w-[280px] bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col font-sans transform-gpu will-change-transform transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] hover:scale-105 hover:-translate-y-2 hover:shadow-2xl hover:border-sky-300"
-                >
-                  <div className="relative w-full h-[320px] bg-slate-100 overflow-hidden">
-                    <Image
-                      src={director.image}
-                      alt={director.name}
-                      fill
-                      unoptimized
-                      className="object-cover object-top transform-gpu will-change-transform transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-115"
-                      sizes="280px"
-                    />
+          {filteredDirectors.length === 0 ? (
+            <div className="text-center py-12 text-sm text-slate-500">
+              No directors match your search.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 justify-items-center">
+              {filteredDirectors.map((director) => {
+                const displayName = director.name || 'Director';
+                const displayDesignation = director.designation || 'Board Member';
+                return (
+                  <div
+                    key={director.id}
+                    onClick={() => handleSelectDirector(director)}
+                    className="group cursor-pointer w-full max-w-[280px] bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col font-sans transform-gpu will-change-transform transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] hover:scale-105 hover:-translate-y-2 hover:shadow-2xl hover:border-sky-300"
+                  >
+                    <div className="relative w-full h-[320px] bg-slate-100 overflow-hidden">
+                      <Image
+                        src={director.image}
+                        alt={displayName}
+                        fill
+                        unoptimized
+                        className="object-cover object-top transform-gpu will-change-transform transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-115"
+                        sizes="280px"
+                      />
 
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#112A46] via-[#112A46]/80 to-transparent pt-8 pb-2 px-3 flex items-end justify-between transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] translate-y-2 group-hover:translate-y-0 z-10">
-                      {director.region && (
-                        <span className="text-[#C5A028] font-extrabold text-[12px] uppercase tracking-wider">
-                          {director.region}
-                        </span>
-                      )}
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#112A46] via-[#112A46]/80 to-transparent pt-8 pb-2 px-3 flex items-end justify-between transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] translate-y-2 group-hover:translate-y-0 z-10">
+                        {director.region && (
+                          <span className="text-[#C5A028] font-extrabold text-[12px] uppercase tracking-wider">
+                            {director.region}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="h-[3px] bg-amber-400 w-full shrink-0 z-10" />
+
+                    <div className="p-4 text-center flex-1 flex flex-col justify-between bg-white relative z-10">
+                      <div>
+                        <h3 className="font-extrabold text-slate-900 text-sm leading-tight transition-colors duration-300 group-hover:text-sky-700">
+                          {displayName}
+                        </h3>
+                        <p className="text-sky-600 text-xs font-semibold mt-1">
+                          {displayDesignation}
+                        </p>
+                      </div>
+
+                      <div className="mt-3 pt-2 border-t border-slate-100 text-[11px] font-bold text-sky-600 uppercase tracking-wide">
+                        View Full Profile
+                      </div>
                     </div>
                   </div>
-
-                  <div className="h-[3px] bg-amber-400 w-full shrink-0 z-10" />
-
-                  <div className="p-4 text-center flex-1 flex flex-col justify-between bg-white relative z-10">
-                    <div>
-                      <h3 className="font-extrabold text-slate-900 text-sm leading-tight transition-colors duration-300 group-hover:text-sky-700">
-                        {director.name}
-                      </h3>
-                      <p className="text-sky-600 text-xs font-semibold mt-1">
-                        {director.designation}
-                      </p>
-                    </div>
-
-                    <div className="mt-3 pt-2 border-t border-slate-100 text-[11px] font-bold text-sky-600 uppercase tracking-wide">
-                      View Full Profile
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
+                );
+              })}
+            </div>
+          )}
         </main>
       </div>
     </div>
