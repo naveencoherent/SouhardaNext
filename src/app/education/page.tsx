@@ -181,14 +181,14 @@ export default function EducationPage() {
                   download="dcbm_poster_english.jpg"
                   className="inline-flex items-center px-4 py-2 rounded-md text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
                 >
-                  Flyer (English PDF)
+                  Flyer (English)
                 </a>
                 <a
                   href="/documents/education/dcbm_poster_english.jpg"
                   download="dcbm_poster_english.jpg"
                   className="inline-flex items-center px-4 py-2 rounded-md text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
                 >
-                  Flyer (ಕನ್ನಡ PDF)
+                  ಕರಪತ್ರ.)
                 </a>
               </div>
 
