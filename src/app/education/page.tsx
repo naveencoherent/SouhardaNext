@@ -320,7 +320,7 @@ export default function EducationPage() {
                   <li className="flex items-center justify-between gap-2 animate-pulse text-rose-700 font-semibold">
                     <span>
                       Last date for submission of application:{" "}
-                      <strong>24.07.2026</strong>
+                      <strong>01.01.2026</strong>
                     </span>
                     <span className="shrink-0 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">
                       8th Batch

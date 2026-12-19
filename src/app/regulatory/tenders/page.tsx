@@ -2,49 +2,63 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Search, Download, FileText, FileX } from 'lucide-react';
+import { Search, ArrowUpRight, FileX } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import RegulatoryHero, { Breadcrumb } from '@/components/common/RegulatoryHero';
 
-// --- Types & Data Definitions ---
-
-interface Tender {
+interface TenderListItem {
   id: string;
+  slug: string;
   ref: string;
   descriptionEn: string;
   descriptionKn: string;
   lastDate: string;
   status: 'Active' | 'Closed' | 'Under Review';
-  documentUrl: string;
+  hasDetailPage: boolean;
 }
 
-const TENDERS_DATA: Tender[] = [
+const TENDERS_DATA: TenderListItem[] = [
   {
     id: '1',
+    slug: 'electrical-works-mysore-building',
     ref: 'KSSF/TND/2026/01',
+    descriptionEn:
+      'TENDER DOCUMENT – ELECTRICAL WORKS - KSSFCL Mysore New Building Construction',
+    descriptionKn:
+      'ಕೆ.ಎಸ್.ಎಸ್.ಎಫ್.ಸಿ.ಎಲ್. ಮೈಸೂರು ನೂತನ ಕಟ್ಟಡ ನಿರ್ಮಾಣ ಕಾಮಗಾರಿಗೆ ಸಂಬಂಧಿಸಿದ ವಿದ್ಯುತ್ ಕಾಮಗಾರಿಗಳ ಟೆಂಡರ್ ದಾಖಲೆ',
+    lastDate: '28-Dec-2026',
+    status: 'Active',
+    hasDetailPage: true,
+  },
+  {
+    id: '2',
+    slug: 'integrated-cooperative-erp-software',
+    ref: 'KSSF/TND/2026/01A',
     descriptionEn: 'Implementation of Integrated Co-operative ERP Software System',
     descriptionKn: 'ಸಮೀಕೃತ ಸಹಕಾರಿ ಇಆರ್‌ಪಿ ಸಾಫ್ಟ್‌ವೇರ್ ವ್ಯವಸ್ಥೆಯ ಅನುಷ್ಠಾನ',
     lastDate: '15-Apr-2026',
     status: 'Active',
-    documentUrl: '/assets/docs/Tender_ERP_System_2026.pdf',
-  },
-  {
-    id: '2',
-    ref: 'KSSF/TND/2026/02',
-    descriptionEn: 'Empanelment of Financial Auditors & Tax Consultants for FY 2026-27',
-    descriptionKn: '೨೦೨೬-೨೨೭ ಸಾಲಿಗೆ ಆರ್ಥಿಕ ಲೆಕ್ಕ ಪರಿಶೋಧಕರು ಮತ್ತು ತೆರಿಗೆ ಸಲಹೆಗಾರರ ನೋಂದಣಿ',
-    lastDate: '05-Apr-2026',
-    status: 'Under Review',
-    documentUrl: '/assets/docs/RFP_Financial_Auditors_2026.pdf',
+    hasDetailPage: false,
   },
   {
     id: '3',
+    slug: 'empanelment-financial-auditors-2026-27',
+    ref: 'KSSF/TND/2026/02',
+    descriptionEn: 'Empanelment of Financial Auditors & Tax Consultants for FY 2026-27',
+    descriptionKn: '೨೦೨೬-೨೭ ಸಾಲಿಗೆ ಆರ್ಥಿಕ ಲೆಕ್ಕ ಪರಿಶೋಧಕರು ಮತ್ತು ತೆರಿಗೆ ಸಲಹೆಗಾರರ ನೋಂದಣಿ',
+    lastDate: '05-Apr-2026',
+    status: 'Under Review',
+    hasDetailPage: false,
+  },
+  {
+    id: '4',
+    slug: 'it-infrastructure-regional-offices',
     ref: 'KSSF/TND/2026/03',
     descriptionEn: 'Supply and Installation of IT Infrastructure Across Regional Offices',
     descriptionKn: 'ಪ್ರಾದೇಶಿಕ ಕಚೇರಿಗಳಲ್ಲಿ ಐಟಿ ಮೂಲಸೌಕರ್ಯ ಪೂರೈಕೆ ಮತ್ತು ಅಳವಡಿಕೆ',
     lastDate: '10-Jan-2026',
     status: 'Closed',
-    documentUrl: '/assets/docs/Tender_Hardware_2025.pdf',
+    hasDetailPage: false,
   },
 ];
 
@@ -83,7 +97,6 @@ export default function TendersPage() {
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-800 font-sans">
-      {/* Standardized Regulatory Hero */}
       <RegulatoryHero
         title={pageTitle}
         subtitle={pageSubtitle}
@@ -91,11 +104,8 @@ export default function TendersPage() {
         highlightTerm={locale === 'kn' ? 'ಟೆಂಡರ್‌ಗಳು' : 'Tenders'}
       />
 
-      {/* Main Section */}
       <section className="py-12 max-w-6xl mx-auto px-4">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          
-          {/* Live Search Bar & Summary */}
           <div className="p-4 sm:p-6 bg-white border-b border-slate-100 flex items-center justify-between gap-4">
             <div className="relative max-w-md w-full">
               <Search className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -119,23 +129,34 @@ export default function TendersPage() {
             </span>
           </div>
 
-          {/* Tenders Table */}
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-100 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
                   <th className="py-3.5 px-6">{locale === 'kn' ? 'ಕ್ರ.ಸಂ' : 'Sl No'}</th>
-                  <th className="py-3.5 px-6">{locale === 'kn' ? 'ವಿವರಣೆ / ಟೆಂಡರ್ ಸೂಚನೆ' : 'Description / Tender Notice'}</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap">{locale === 'kn' ? 'ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ' : 'Ref. Number'}</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap">{locale === 'kn' ? 'ಕೊನೆಯ ದಿನಾಂಕ' : 'Last Date'}</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap">{locale === 'kn' ? 'ಸ್ಥಿತಿ' : 'Status'}</th>
-                  <th className="py-3.5 px-6 text-center whitespace-nowrap">{locale === 'kn' ? 'ಕ್ರಮ' : 'Action'}</th>
+                  <th className="py-3.5 px-6">
+                    {locale === 'kn' ? 'ವಿವರಣೆ / ಟೆಂಡರ್ ಸೂಚನೆ' : 'Description / Tender Notice'}
+                  </th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">
+                    {locale === 'kn' ? 'ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ' : 'Ref. Number'}
+                  </th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">
+                    {locale === 'kn' ? 'ಕೊನೆಯ ದಿನಾಂಕ' : 'Last Date'}
+                  </th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">
+                    {locale === 'kn' ? 'ಸ್ಥಿತಿ' : 'Status'}
+                  </th>
+                  <th className="py-3.5 px-6 text-center whitespace-nowrap">
+                    {locale === 'kn' ? 'ಕ್ರಮ' : 'Action'}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
                 {filteredTenders.length > 0 ? (
                   filteredTenders.map((tender, index) => {
-                    const description = locale === 'kn' ? tender.descriptionKn : tender.descriptionEn;
+                    const description =
+                      locale === 'kn' ? tender.descriptionKn : tender.descriptionEn;
+                    const detailHref = `/regulatory/tenders/${tender.slug}`;
 
                     return (
                       <tr key={tender.id} className="hover:bg-slate-50/80 transition-colors">
@@ -143,14 +164,16 @@ export default function TendersPage() {
                           {String(index + 1).padStart(2, '0')}
                         </td>
                         <td className="py-4 px-6 font-semibold text-slate-900 leading-relaxed">
-                          <Link
-                            href={tender.documentUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hover:text-blue-600 transition-colors"
-                          >
-                            {description}
-                          </Link>
+                          {tender.hasDetailPage ? (
+                            <Link
+                              href={detailHref}
+                              className="hover:text-blue-600 transition-colors"
+                            >
+                              {description}
+                            </Link>
+                          ) : (
+                            <span>{description}</span>
+                          )}
                         </td>
                         <td className="py-4 px-4 whitespace-nowrap text-slate-600 font-medium text-xs">
                           {tender.ref}
@@ -172,19 +195,19 @@ export default function TendersPage() {
                           </span>
                         </td>
                         <td className="py-4 px-6 text-center whitespace-nowrap">
-                          <a
-                            href={tender.documentUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            download
-                            aria-label={`Download PDF: ${description}`}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-50 text-red-600 border border-red-200 hover:bg-red-600 hover:text-white rounded-lg text-xs font-semibold transition-all shadow-xs"
-                            title={locale === 'kn' ? 'PDF ದಾಖಲೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ' : 'Download PDF Document'}
-                          >
-                            <FileText className="w-3.5 h-3.5" />
-                            <span>PDF</span>
-                            <Download className="w-3 h-3 ml-0.5" />
-                          </a>
+                          {tender.hasDetailPage ? (
+                            <Link
+                              href={detailHref}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-600 hover:text-white rounded-lg text-xs font-semibold transition-all shadow-xs"
+                            >
+                              <span>{locale === 'kn' ? 'ವಿವರಗಳು' : 'View Details'}</span>
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            </Link>
+                          ) : (
+                            <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-500">
+                              {locale === 'kn' ? 'ಶೀಘ್ರದಲ್ಲೇ' : 'Details Soon'}
+                            </span>
+                          )}
                         </td>
                       </tr>
                     );
