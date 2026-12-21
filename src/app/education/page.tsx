@@ -66,7 +66,7 @@ const SYLLABUS_PAPERS = [
 ];
 
 const POSTER_HIGHLIGHTS = [
-  "Redesigned 8th Batch DCBM course commencing from 01 August 2026.",
+  "Redesigned 8th Batch DCBM course commencing from 01 August 2027.",
   "Conducted by MOU with RICM Bengaluru (a subsidiary of NCCT New Delhi).",
   "Recognition, certificate, and marks card issued by NCCT New Delhi.",
   "Supports promotion eligibility for working staff, employment opportunities in the cooperative sector, and entry for non-member youth, directors, and members.",
@@ -176,16 +176,10 @@ export default function EducationPage() {
                 >
                   Download Application
                 </a>
+          
                 <a
-                  href="/documents/education/dcbm_poster_english.jpg"
-                  download="dcbm_poster_english.jpg"
-                  className="inline-flex items-center px-4 py-2 rounded-md text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
-                >
-                  Flyer (English)
-                </a>
-                <a
-                  href="/documents/education/dcbm_poster_english.jpg"
-                  download="dcbm_poster_english.jpg"
+                  href="/documents/education/dcbm_poster_k.pdf"
+                  download="dcbm_poster_k.pdf"
                   className="inline-flex items-center px-4 py-2 rounded-md text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
                 >
                   ಕರಪತ್ರ.)
@@ -320,7 +314,7 @@ export default function EducationPage() {
                   <li className="flex items-center justify-between gap-2 animate-pulse text-rose-700 font-semibold">
                     <span>
                       Last date for submission of application:{" "}
-                      <strong>01.01.2026</strong>
+                      <strong>01.01.2027</strong>
                     </span>
                     <span className="shrink-0 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">
                       8th Batch
