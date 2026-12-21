@@ -98,22 +98,22 @@ const COMPLIANCE_BOARDS: NoticeBoard[] = [
     speedSeconds: 18,
     items: [
       {
-        text: "24ನೇ ಸಾಮಾನ್ಯ ಸಭೆಯ ನೋಟೀಸು ಪುಸ್ತಕ ಮುದ್ರಣಕ್ಕೆ ಟೆಂಡರ್‌",
-        href: "/regulatory/tenders",
+        text: "TENDER DOCUMENT — ELECTRICAL WORKS - KSSFCL Mysore New Building Construction (KSSF/TND/2026/01 · Last Date: 28-Dec-2026)",
+        href: "/regulatory/tenders/electrical-works-mysore-building/",
         highlight: "blue",
       },
       {
-        text: "ಸಂಯುಕ್ತ ಸಹಕಾರಿಯ ಕೇಂದ್ರ ಕಛೇರಿ, ಬೆಂಗಳೂರು ಪ್ರಾಂತೀಯ ಕಛೇರಿ, ದಾವಾ ಪಂಚಾಯ್ತಿ ನ್ಯಾಯಾಲಯ ಬೆಂಗಳೂರು ಕಛೇರಿಯ ವಿಳಾಸ ಬದಲಾವಣೆ ಕುರಿತು ಸುತ್ತೋಲೆ. ಆರ್ಥಿಕ ಸಬಲತೆಯ ಮಾನದಂಡಗಳ ಕುರಿತು ಸುತ್ತೋಲೆ.",
+        text: "24ನೇ ಸಾಮಾನ್ಯ ಸಭೆಯ ನೋಟೀಸು ಪುಸ್ತಕ ಮುದ್ರಣಕ್ಕೆ ಟೆಂಡರ್‌",
         href: "/regulatory/tenders",
         highlight: "default",
       },
       {
-        text: "ಸೌಹಾರ್ದ ಸಹಕಾರಿಗಳ ಆಡಳಿತ ಮಂಡಳಿ/ ಪದಾಧಿಕಾರಿಗಳ ಚುನಾವಣೆಗಾಗಿ 2023ರ ಚುನಾವಣಾಧಿಕಾರಿಗಳ ನೇಮಕಾತಿ ಆದೇಶ.",
+        text: "Implementation of Integrated Co-operative ERP Software System (KSSF/TND/2026/01A · Last Date: 15-Apr-2026)",
         href: "/regulatory/tenders",
         highlight: "red",
       },
       {
-        text: "ಶಾಖಾ ಅನುಮತಿ ನೀಡುವ ಮಾನದಂಡಗಳ ಕುರಿತು ಸುತ್ತೋಲೆ.",
+        text: "Empanelment of Financial Auditors & Tax Consultants for FY 2026-27 (KSSF/TND/2026/02 · Last Date: 05-Apr-2026)",
         href: "/regulatory/tenders",
         highlight: "default",
       },
@@ -228,7 +228,10 @@ export default function ComplianceSection() {
                     }
                   >
                     {loopItems.map((item, idx) => (
-                      <div key={idx} className="py-3.5 text-sm leading-relaxed">
+                      <div
+                        key={`${board.id}-${idx}`}
+                        className="py-3.5 text-sm leading-relaxed"
+                      >
                         {item.href ? (
                           <Link
                             href={item.href}
