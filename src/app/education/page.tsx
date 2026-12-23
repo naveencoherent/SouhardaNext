@@ -182,7 +182,7 @@ export default function EducationPage() {
                   download="dcbm_poster_k.pdf"
                   className="inline-flex items-center px-4 py-2 rounded-md text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
                 >
-                  ಕರಪತ್ರ.)
+                  ಕರಪತ್ರ.
                 </a>
               </div>
 
@@ -337,12 +337,12 @@ export default function EducationPage() {
                   For More Details
                 </h4>
                 <p className="text-xs text-slate-600">
-                  <strong>Mr. Babu Pathana</strong> (Training Officer):{" "}
+                  <strong>Smt.Sowmya S.</strong> (Deputy Director):{" "}
                   <a
-                    href="tel:9364702063"
+                    href="tel:9962753357"
                     className="text-blue-700 hover:underline"
                   >
-                    9364702063
+                    99627 53357
                   </a>
                 </p>
                 <p className="text-xs text-slate-600">
@@ -351,7 +351,7 @@ export default function EducationPage() {
                     href="tel:8884466722"
                     className="text-blue-700 hover:underline"
                   >
-                    8884466722
+                    88844 66722
                   </a>
                 </p>
               </div>

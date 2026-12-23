@@ -165,6 +165,15 @@ function extractDateFromBanner(rows: string[][]): string {
   return match ? match[0] : '';
 }
 
+function stripLeadingEmptyColumns(cols: string[]): string[] {
+  const cleaned = cols.map((c) => c.trim());
+  let start = 0;
+  while (start < cleaned.length && cleaned[start] === '') {
+    start++;
+  }
+  return cleaned.slice(start);
+}
+
 function mapCsvToCases(csvText: string): CourtCase[] {
   const parsed = parseCsvRows(csvText);
   if (parsed.length === 0) return [];
@@ -176,6 +185,7 @@ function mapCsvToCases(csvText: string): CourtCase[] {
     return (
       line.includes('ವ್ಯಾಜ್ಯ ಸಂಖ್ಯೆ') ||
       line.includes('ಕ್ರ.ಸಂ') ||
+      line.includes('ಕ್ರ. ಸಂ') ||
       line.toLowerCase().includes('case no')
     );
   });
@@ -184,8 +194,8 @@ function mapCsvToCases(csvText: string): CourtCase[] {
     headerRowIndex >= 0 ? parsed.slice(headerRowIndex + 1) : parsed.slice(1);
 
   return dataRows
-    .map((cols, index) => {
-      const cleaned = cols.map((c) => c.trim());
+    .map((cols) => {
+      const cleaned = stripLeadingEmptyColumns(cols);
       const slNo = cleaned[0] || '';
       const caseNo = cleaned[1] || '';
       const petitioner = cleaned[2] || '';
@@ -194,9 +204,9 @@ function mapCsvToCases(csvText: string): CourtCase[] {
       const nextDate = cleaned[5] || bannerDate;
 
       const hasValidSlNo = /^\d+$/.test(slNo);
-      const looksLikeCaseNo = /[0-9/]/.test(caseNo);
+      const looksLikeCaseNo = /[0-9/]/.test(caseNo) && caseNo.length > 3;
 
-      if (!looksLikeCaseNo && !hasValidSlNo) {
+      if (!hasValidSlNo && !looksLikeCaseNo) {
         return null;
       }
 
@@ -205,7 +215,7 @@ function mapCsvToCases(csvText: string): CourtCase[] {
       }
 
       return {
-        slNo: slNo || index + 1,
+        slNo: hasValidSlNo ? Number(slNo) : slNo,
         caseNo,
         petitioner,
         respondent,
@@ -411,30 +421,33 @@ export default function CourtPage() {
                       </td>
                     </tr>
                   ) : filteredCases.length > 0 ? (
-                    filteredCases.map((item, idx) => (
-                      <tr key={`${item.caseNo}-${item.slNo}-${idx}`} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="px-2.5 sm:px-3 py-3 text-slate-400 font-semibold text-[11px]">{item.slNo}</td>
-                        <td className="px-3 py-3 w-36 sm:w-44 font-bold text-slate-900 text-xs sm:text-sm whitespace-pre-line break-words">
-                          {item.caseNo}
-                        </td>
-                        <td className="px-4 py-3 font-medium text-blue-600 text-sm whitespace-pre-line">{item.petitioner}</td>
-                        <td className="px-4 py-3 font-medium text-slate-900 text-sm whitespace-pre-line">{item.respondent}</td>
-                        <td className="px-4 py-3">
-                          <span
-                            className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                              item.stage.toLowerCase() === 'order'
-                                ? 'bg-amber-100 text-amber-900'
-                                : item.stage.toLowerCase() === 'evidence'
-                                  ? 'bg-orange-100 text-orange-900'
-                                  : 'bg-yellow-100 text-yellow-900'
-                            }`}
-                          >
-                            {item.stage}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-right font-bold text-rose-900 text-sm">{item.nextDate}</td>
-                      </tr>
-                    ))
+                    filteredCases.map((item, idx) => {
+                      const stageLower = (item.stage || '').toLowerCase();
+                      return (
+                        <tr key={`${item.caseNo}-${item.slNo}-${idx}`} className="hover:bg-slate-50/80 transition-colors">
+                          <td className="px-2.5 sm:px-3 py-3 text-slate-400 font-semibold text-[11px]">{item.slNo}</td>
+                          <td className="px-3 py-3 w-36 sm:w-44 font-bold text-slate-900 text-xs sm:text-sm whitespace-pre-line break-words">
+                            {item.caseNo}
+                          </td>
+                          <td className="px-4 py-3 font-medium text-blue-600 text-sm whitespace-pre-line">{item.petitioner}</td>
+                          <td className="px-4 py-3 font-medium text-slate-900 text-sm whitespace-pre-line">{item.respondent}</td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                                stageLower === 'order'
+                                  ? 'bg-amber-100 text-amber-900'
+                                  : stageLower === 'evidence'
+                                    ? 'bg-orange-100 text-orange-900'
+                                    : 'bg-yellow-100 text-yellow-900'
+                              }`}
+                            >
+                              {item.stage}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-right font-bold text-rose-900 text-sm">{item.nextDate}</td>
+                        </tr>
+                      );
+                    })
                   ) : (
                     <tr>
                       <td colSpan={6} className="px-4 py-8 text-center text-slate-500 font-medium">
