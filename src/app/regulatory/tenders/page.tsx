@@ -2,13 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Search, ArrowUpRight, FileX } from 'lucide-react';
+import { Search, ArrowUpRight, Download, FileX } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import RegulatoryHero, { Breadcrumb } from '@/components/common/RegulatoryHero';
 
 interface TenderListItem {
   ref: string;
   slug?: string;
+  fileUrl?: string;
   descriptionEn: string;
   descriptionKn: string;
   lastDate: string;
@@ -18,8 +19,21 @@ interface TenderListItem {
 
 const TENDERS_DATA: TenderListItem[] = [
   {
+    ref: 'KSSF/TND/2026/02',
+    slug: 'electrical-works-mysore-building',
+    fileUrl: '/documents/tenders/2026/dec/mysore-electrical/Pre_Bid_Meeting_Proceedings_KSSFCL_Mysore_Transformer_Tenderr.pdf',
+    descriptionEn:
+      'PROCEEDINGS OF THE PRE-BID MEETING - Electrical Transformer Installation ',
+    descriptionKn:
+      'ಕೆ.ಎಸ್.ಎಸ್.ಎಫ್.ಸಿ.ಎಲ್.ನ ನೂತನ ವಿಭಾಗೀಯ ಕಚೇರಿ ಮತ್ತು ತರಬೇತಿ ಕೇಂದ್ರಕ್ಕಾಗಿ ಮೈಸೂರಿನ ವಿಶ್ವೇಶ್ವರನಗರ ಕೈಗಾರಿಕಾ ಪ್ರದೇಶದಲ್ಲಿ ವಿದ್ಯುತ್ ಪರಿವರ್ತಕ (ಟ್ರಾನ್ಸ್‌ಫಾರ್ಮರ್) ಅಳವಡಿಕೆ ಹಾಗೂ ಸಂಬಂಧಿತ ಇಲಾಖೆಗಳೊಂದಿಗೆ ಸಮನ್ವಯ ಕಾರ್ಯಗಳು',
+    lastDate: '28-Dec-2026',
+    status: 'Active',
+    hasDetailPage: true,
+  },
+  {
     ref: 'KSSF/TND/2026/01',
     slug: 'electrical-works-mysore-building',
+    fileUrl: '/documents/tenders/tender-document-electrical-works-mysore.pdf',
     descriptionEn:
       'TENDER DOCUMENT – ELECTRICAL WORKS - KSSFCL Mysore New Building Construction',
     descriptionKn:
@@ -35,24 +49,6 @@ const TENDERS_DATA: TenderListItem[] = [
     descriptionKn: 'ಸಮೀಕೃತ ಸಹಕಾರಿ ಇಆರ್‌ಪಿ ಸಾಫ್ಟ್‌ವೇರ್ ವ್ಯವಸ್ಥೆಯ ಅನುಷ್ಠಾನ',
     lastDate: '15-Apr-2026',
     status: 'Active',
-    hasDetailPage: false,
-  },
-  {
-    ref: 'KSSF/TND/2026/02',
-    slug: 'empanelment-financial-auditors-2026-27',
-    descriptionEn: 'Empanelment of Financial Auditors & Tax Consultants for FY 2026-27',
-    descriptionKn: '೨೦೨೬-೨೭ ಸಾಲಿಗೆ ಆರ್ಥಿಕ ಲೆಕ್ಕ ಪರಿಶೋಧಕರು ಮತ್ತು ತೆರಿಗೆ ಸಲಹೆಗಾರರ ನೋಂದಣಿ',
-    lastDate: '05-Apr-2026',
-    status: 'Under Review',
-    hasDetailPage: false,
-  },
-  {
-    ref: 'KSSF/TND/2026/03',
-    slug: 'it-infrastructure-regional-offices',
-    descriptionEn: 'Supply and Installation of IT Infrastructure Across Regional Offices',
-    descriptionKn: 'ಪ್ರಾದೇಶಿಕ ಕಚೇರಿಗಳಲ್ಲಿ ಐಟಿ ಮೂಲಸೌಕರ್ಯ ಪೂರೈಕೆ ಮತ್ತು ಅಳವಡಿಕೆ',
-    lastDate: '10-Jan-2026',
-    status: 'Closed',
     hasDetailPage: false,
   },
 ];
@@ -170,7 +166,15 @@ export default function TendersPage() {
                           {String(index + 1).padStart(2, '0')}
                         </td>
                         <td className="py-4 px-6 font-semibold text-slate-900 leading-relaxed">
-                          {tender.hasDetailPage ? (
+                          {tender.fileUrl ? (
+                            <a
+                              href={tender.fileUrl}
+                              download
+                              className="hover:text-blue-600 transition-colors"
+                            >
+                              {description}
+                            </a>
+                          ) : tender.hasDetailPage ? (
                             <Link
                               href={detailHref}
                               className="hover:text-blue-600 transition-colors"
@@ -201,7 +205,16 @@ export default function TendersPage() {
                           </span>
                         </td>
                         <td className="py-4 px-6 text-center whitespace-nowrap">
-                          {tender.hasDetailPage ? (
+                          {tender.fileUrl ? (
+                            <a
+                              href={tender.fileUrl}
+                              download
+                              className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-600 hover:text-white rounded-lg text-xs font-semibold transition-all shadow-xs"
+                            >
+                              <span>{locale === 'kn' ? 'ಡೌನ್‌ಲೋಡ್' : 'Download PDF'}</span>
+                              <Download className="w-3.5 h-3.5" />
+                            </a>
+                          ) : tender.hasDetailPage ? (
                             <Link
                               href={detailHref}
                               className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-600 hover:text-white rounded-lg text-xs font-semibold transition-all shadow-xs"
