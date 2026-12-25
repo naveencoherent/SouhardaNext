@@ -1,637 +1,706 @@
 'use client';
 
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
-  Search,
-  Calendar,
-  Gavel,
   FileText,
-  Phone,
-  Mail,
-  MapPin,
-  RotateCcw,
-  RefreshCw,
+  Download,
+  ExternalLink,
+  AlertCircle,
+  Search,
+  BookOpen,
+  FileSpreadsheet,
+  Archive,
+  Scale,
+  ShieldCheck,
+  HeartHandshake,
+  FolderKanban,
+  X,
 } from 'lucide-react';
-import { useLanguage } from '@/context/LanguageContext';
-import CourtHero from '@/components/common/CourtHero';
 
-interface CourtCase {
-  slNo: number | string;
-  caseNo: string;
-  petitioner: string;
-  respondent: string;
-  stage: string;
-  nextDate: string;
+type PublicationCategory =
+  | 'All'
+  | 'GBM'
+  | 'Circulars'
+  | 'Act Books'
+  | 'Audit Reports'
+  | 'Yashasvini'
+  | 'Formats';
+
+interface SubDocument {
+  label: string;
+  url: string;
+  ready?: boolean;
 }
 
-const SHEET_CSV_URL =
-  process.env.NEXT_PUBLIC_COURT_SHEET_CSV_URL ||
-  'https://docs.google.com/spreadsheets/d/e/2PACX-1vRJwXvHyOlGP9jANp0Q0Fc27ON5EjuSSfeu8f4nUbrkuNE7sbYDyJiw0NDGv1BBJFI9bJ_UahqKUhpM/pub?output=csv';
+interface GBMGroup {
+  id: string;
+  title: string;
+  year: string;
+  subDocs: SubDocument[];
+}
 
-const FALLBACK_CASES_DATA: CourtCase[] = [
+interface PublicationItem {
+  id: string;
+  tag: string;
+  title: string;
+  category: Exclude<PublicationCategory, 'All'>;
+  fileType: 'PDF' | 'DOC' | 'XLSX';
+  url: string;
+}
+
+const CATEGORIES: PublicationCategory[] = [
+  'All',
+  'GBM',
+  'Circulars',
+  'Act Books',
+  'Audit Reports',
+  'Yashasvini',
+  'Formats',
+];
+
+const USE_LOCAL_PDFS = true;
+const LOCAL_GBM_BASE = '/documents/gbm';
+const READY_GBM_FOLDERS = new Set<string>([
+  '25thGBM',
+  '24thGBM',
+  '23rdGBM',
+  '22ndGBM',
+  '21stGBM',
+  '20thGBM',
+  '19thGBM',
+  '18thGBM',
+  '17thGBM',
+  '16thGBM',
+  '15thGBM',
+  '14thGBM',
+  '13thGBM',
+  '12thGBM',
+]);
+
+const getPdfUrl = (meetingFolder: string, fileName?: string) =>
+  fileName && USE_LOCAL_PDFS ? `${LOCAL_GBM_BASE}/${meetingFolder}/${fileName}` : '';
+
+const LOCAL_CIRCULARS_BASE = '/documents/circulars';
+const getCircularUrl = (fileName?: string) =>
+  fileName ? `${LOCAL_CIRCULARS_BASE}/${encodeURIComponent(fileName)}` : '';
+
+const LOCAL_ACT_BASE = '/documents/act';
+const getActPdfUrl = (fileName?: string) =>
+  fileName ? `${LOCAL_ACT_BASE}/${encodeURIComponent(fileName)}` : '';
+
+const GBM_GROUPS: GBMGroup[] = [
   {
-    slNo: 1,
-    caseNo: 'DRD/KSS/1635/2025-26',
-    petitioner: 'Chief Executive, Shri Bharathi S.S.N. , Mangaluru',
-    respondent: 'Santhosh & Others',
-    stage: 'Order',
-    nextDate: '28.09.2026',
+    id: '25th',
+    title: '25th General Body Meeting (25ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    year: '2025',
+    subDocs: [
+      {
+        label: '1. 25ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (25th GB Book)',
+        url: getPdfUrl('25thGBM', '25th_GB_BOOK.pdf'),
+        ready: true,
+      },
+      {
+        label: '2. 25th GB Minutes',
+        url: getPdfUrl('25thGBM', 'KSSFCL_25th_GB_Minutes_08_09_2026.pdf'),
+        ready: true,
+      },
+    ],
   },
   {
-    slNo: 2,
-    caseNo: 'DRD/KSS/1638/2025-26',
-    petitioner: 'Chief Executive, Shri Bharathi S.S.N. , Mangaluru',
-    respondent: 'Shanthi & Others',
-    stage: 'Order',
-    nextDate: '28.09.2026',
+    id: '24th',
+    title: '24th General Body Meeting (24ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    year: '2024',
+    subDocs: [
+      {
+        label: '1. 24ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (24th GB Book)',
+        url: getPdfUrl('24thGBM', '24th_GB_BOOK.pdf'),
+      },
+      {
+        label: '2. 24th GB Minutes',
+        url: getPdfUrl('24thGBM', 'KSSFCL_24th_GB_Minutes_08_09_2026.pdf'),
+      },
+    ],
   },
   {
-    slNo: 3,
-    caseNo: 'DRD/KSS/1640/2025-26',
-    petitioner: 'Chief Executive, Shri Bharathi S.S.N. , Mangaluru',
-    respondent: 'Madhava Kulal & Others',
-    stage: 'Order',
-    nextDate: '28.09.2026',
+    id: '23rd',
+    title: '23rd General Body Meeting (23ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    year: '2023',
+    subDocs: [
+      {
+        label: '1. 23ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (23rd GB Book)',
+        url: getPdfUrl('23rdGBM', '23rd_GB_BOOK.pdf'),
+      },
+    ],
   },
   {
-    slNo: 4,
-    caseNo: 'DRD/KSS/1821/2025-26',
-    petitioner: 'Chief Executive, Shri Bharathi S.S.N. , Mangaluru',
-    respondent: 'Durganath & Others',
-    stage: 'Order',
-    nextDate: '28.09.2026',
+    id: '22nd',
+    title: '22nd General Body Meeting (22ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    year: '2022',
+    subDocs: [
+      {
+        label: '1. 22ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (22nd GB Book)',
+        url: getPdfUrl('22ndGBM', '22nd_GB_BOOK.pdf'),
+      },
+      {
+        label: '2. 22nd GB Minutes',
+        url: getPdfUrl('22ndGBM', 'KSSFCL_22nd_GB_Minutes.pdf'),
+      },
+    ],
   },
   {
-    slNo: 5,
-    caseNo: 'DRD/KSS/1822/2025-26',
-    petitioner: 'Chief Executive, Shri Bharathi S.S.N. , Mangaluru',
-    respondent: 'Deeksha R. Shetty & Others',
-    stage: 'Order',
-    nextDate: '28.09.2026',
+    id: '21st',
+    title: '21st General Body Meeting (21ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    year: '2021',
+    subDocs: [
+      {
+        label: '1. 21ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (21st GB Book)',
+        url: getPdfUrl('21stGBM', '21stGB_BOOK.pdf'),
+      },
+    ],
   },
   {
-    slNo: 6,
-    caseNo: 'DRD/KSS/1900/2025-26',
-    petitioner: 'Chief Executive, KSSFCL, Bengaluru',
-    respondent: 'Rajesh Kumar',
-    stage: 'Hearing',
-    nextDate: '07.09.2026',
+    id: '20th',
+    title: '20th General Body Meeting (20ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    year: '2020',
+    subDocs: [
+      {
+        label: '1. 20ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (20th GB Book)',
+        url: getPdfUrl('20thGBM', '20th_GB_BOOK.pdf'),
+      },
+    ],
   },
   {
-    slNo: 7,
-    caseNo: 'DRD/KSS/1905/2025-26',
-    petitioner: 'Chief Executive, KSSFCL, Bengaluru',
-    respondent: 'Suresh M. & Others',
-    stage: 'Evidence',
-    nextDate: '04.09.2026',
+    id: '19th',
+    title: '19th General Body Meeting (19ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    year: '2019',
+    subDocs: [
+      {
+        label: '1. 19ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (19th GB Book)',
+        url: getPdfUrl('19thGBM', '19th_GB_BOOK.pdf'),
+      },
+    ],
   },
   {
-    slNo: 8,
-    caseNo: 'DRD/KSS/1912/2025-26',
-    petitioner: 'Chief Executive, Vijaya Souharda Co-op, Mysuru',
-    respondent: 'Ramesh G. & Others',
-    stage: 'Hearing',
-    nextDate: '12.10.2026',
+    id: '18th',
+    title: '18th General Body Meeting (18ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    year: '2018',
+    subDocs: [
+      {
+        label: '1. 18ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (18th GB Book)',
+        url: getPdfUrl('18thGBM', '18th_GB_BOOK.pdf'),
+      },
+    ],
   },
   {
-    slNo: 9,
-    caseNo: 'DRD/KSS/1925/2025-26',
-    petitioner: 'Chief Executive, Pragathi Souharda Credit Co-op, Hubballi',
-    respondent: 'Anand Kumar C.',
-    stage: 'Order',
-    nextDate: '15.10.2026',
+    id: '17th',
+    title: '17th General Body Meeting (17ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    year: '2017',
+    subDocs: [
+      {
+        label: '1. 17ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (17th GB Book)',
+        url: getPdfUrl('17thGBM', '17th_GB_BOOK.pdf'),
+      },
+    ],
   },
   {
-    slNo: 10,
-    caseNo: 'DRD/KSS/1930/2025-26',
-    petitioner: 'Chief Executive, Sahakara Souharda Bank, Belagavi',
-    respondent: 'Prakash Patil & Others',
-    stage: 'Evidence',
-    nextDate: '20.10.2026',
+    id: '16th',
+    title: '16th General Body Meeting (16ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    year: '2016',
+    subDocs: [
+      {
+        label: '1. 16ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (16th GB Book)',
+        url: getPdfUrl('16thGBM', '16th_GB_BOOK.pdf'),
+      },
+    ],
+  },
+  {
+    id: '15th',
+    title: '15th General Body Meeting (15ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    year: '2015',
+    subDocs: [
+      {
+        label: '1. 15ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (15th GB Book)',
+        url: getPdfUrl('15thGBM', '15th_GB_BOOK.pdf'),
+      },
+    ],
+  },
+  {
+    id: '14th',
+    title: '14th General Body Meeting (14ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    year: '2014',
+    subDocs: [
+      {
+        label: '1. 14ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (14th GB Book)',
+        url: getPdfUrl('14thGBM', '14th_GB_BOOK.pdf'),
+      },
+    ],
+  },
+  {
+    id: '13th',
+    title: '13th General Body Meeting (13ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    year: '2013',
+    subDocs: [
+      {
+        label: '1. 13ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (13th GB Book)',
+        url: getPdfUrl('13thGBM', '13th_GB_BOOK.pdf'),
+      },
+    ],
+  },
+  {
+    id: '12th',
+    title: '12th General Body Meeting (12ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    year: '2012',
+    subDocs: [
+      {
+        label: '1. 12ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (12th GB Book)',
+        url: getPdfUrl('12thGBM', '12th_GB_BOOK.pdf'),
+      },
+    ],
   },
 ];
 
-function parseCsvRows(csvText: string): string[][] {
-  const rows: string[][] = [];
-  let currentRow: string[] = [];
-  let currentField = '';
-  let inQuotes = false;
+const GBM_PUBLICATIONS: PublicationItem[] = GBM_GROUPS.flatMap((group) =>
+  group.subDocs.map((doc, idx) => {
+    const folderMatch = doc.url.match(/\/documents\/gbm\/([^/]+)\//);
+    const folder = folderMatch?.[1] ?? '';
+    const isReady = Boolean(doc.ready || READY_GBM_FOLDERS.has(folder));
 
-  for (let i = 0; i < csvText.length; i++) {
-    const char = csvText[i];
-    const nextChar = csvText[i + 1];
+    return {
+      id: `gbm-${group.id}-${idx}`,
+      tag: `${group.year} • GBM`,
+      title: `${group.title} — ${doc.label}`,
+      category: 'GBM',
+      fileType: 'PDF',
+      url: isReady ? doc.url : '',
+    };
+  })
+);
 
-    if (char === '"') {
-      if (inQuotes && nextChar === '"') {
-        currentField += '"';
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (char === ',' && !inQuotes) {
-      currentRow.push(currentField.trim());
-      currentField = '';
-    } else if ((char === '\n' || char === '\r') && !inQuotes) {
-      if (char === '\r' && nextChar === '\n') {
-        i++;
-      }
-      currentRow.push(currentField.trim());
-      if (currentRow.some((cell) => cell !== '')) {
-        rows.push(currentRow);
-      }
-      currentRow = [];
-      currentField = '';
-    } else {
-      currentField += char;
-    }
+const OTHER_PUBLICATIONS: PublicationItem[] = [
+  {
+    id: 'act-upavidhi-2026',
+    tag: 'BYE-LAW AMENDMENT • 2026',
+    title: 'ಸಂಯುಕ್ತ ಸಹಕಾರಿಯ ಉಪವಿಧಿ ತಿದ್ದುಪಡಿ ಪ್ರತಿ (Bye-Law Amendment Approval Order)',
+    category: 'Act Books',
+    fileType: 'PDF',
+    url: getActPdfUrl('Upavidhi_Thiddupadi_Souharda.pdf'),
+  },
+  {
+    id: 'act-byelaw-kn',
+    tag: 'BYE-LAW AMENDMENTS',
+    title: 'Bye-Law Amendments Points (Kannada)',
+    category: 'Act Books',
+    fileType: 'PDF',
+    url: getActPdfUrl('Byelaw_Amendments_Points_kannada1.pdf'),
+  },
+  {
+    id: 'act-amend-points-docx',
+    tag: 'ACT AMENDMENTS',
+    title: 'Act Amendment Points (DOCX)',
+    category: 'Formats',
+    fileType: 'DOC',
+    url: getActPdfUrl('Act Amendement Points.docx'),
+  },
+  {
+    id: 'act-kn',
+    tag: 'KANNADA ACT BOOK',
+    title: 'Karnataka Souharda Sahakari Act Book (Kannada)',
+    category: 'Act Books',
+    fileType: 'PDF',
+    url: getActPdfUrl('kannada_act_book.pdf'),
+  },
+  {
+    id: 'act-en',
+    tag: 'ENGLISH ACT BOOK',
+    title: 'Karnataka Souharda Sahakari Act Book (English)',
+    category: 'Act Books',
+    fileType: 'PDF',
+    url: getActPdfUrl('english_Act_book.pdf'),
+  },
+  {
+    id: 'act-1997',
+    tag: 'PRINCIPAL ACT • 1997',
+    title: 'The Karnataka Souharda Sahakari Act, 1997',
+    category: 'Act Books',
+    fileType: 'PDF',
+    url: getActPdfUrl('The_Karnataka_Souharda_Sahakari_Act1997.pdf'),
+  },
+  {
+    id: 'act-2012',
+    tag: 'AMENDMENT ACT • 2012',
+    title: 'Souharda Act Amendment - 2012',
+    category: 'Act Books',
+    fileType: 'PDF',
+    url: getActPdfUrl('Souharda_Act_Amendment - 2012..pdf'),
+  },
+  {
+    id: 'act-2014-pdf',
+    tag: 'AMENDMENT • 2014',
+    title: 'Karnataka Souharda (Amendment) Act 2014 Main Points',
+    category: 'Act Books',
+    fileType: 'PDF',
+    url: getActPdfUrl('Karnataka Souharda(Amendment)Act-2014 Main points.pdf'),
+  },
+  {
+    id: 'act-2014-doc',
+    tag: 'AMENDMENT • 2014',
+    title: 'Karnataka Souharda (Amendment) Act 2014 Main Points (DOC)',
+    category: 'Formats',
+    fileType: 'DOC',
+    url: getActPdfUrl('Karnataka Souharda(Amendment)Act-2014 Main points.doc'),
+  },
+  {
+    id: 'act-2016',
+    tag: 'AMENDMENT ACT • 2016',
+    title: 'Karnataka Souharda Sahakari Amendment Act 2016',
+    category: 'Act Books',
+    fileType: 'PDF',
+    url: getActPdfUrl('Karnataka_Souharda_Sahakari_Amendment_Act_2016.pdf'),
+  },
+  {
+    id: 'rules-2015-gazette',
+    tag: 'GAZETTE • 2015',
+    title: 'Gazette Notification of Souharda Rules 2015',
+    category: 'Circulars',
+    fileType: 'PDF',
+    url: getActPdfUrl('g_notification_2015.pdf'),
+  },
+  {
+    id: 'rules-2015-draft',
+    tag: 'RULES • 2015',
+    title: 'Karnataka Souharda Co-op Rules 2015 (Draft)',
+    category: 'Act Books',
+    fileType: 'PDF',
+    url: getActPdfUrl('karnataka souhardha co-op. rules 2015(draft).pdf'),
+  },
+  {
+    id: 'rules-final',
+    tag: 'RULES • FINAL',
+    title: 'Souharda Rules Final Notification',
+    category: 'Act Books',
+    fileType: 'PDF',
+    url: getActPdfUrl('Souharda Rules Final Co 15 CLM 2013.pdf'),
+  },
+];
+
+const CIRCULAR_PUBLICATIONS: PublicationItem[] = [
+  {
+    id: 'circ-acc-place',
+    tag: 'ACC • DIRECTORY',
+    title: 'ACC Place',
+    category: 'Circulars',
+    fileType: 'PDF',
+    url: getCircularUrl('ACC Place.pdf'),
+  },
+  {
+    id: 'circ-acc-center-list',
+    tag: 'ACC • DIRECTORY',
+    title: 'ACC Center List',
+    category: 'Circulars',
+    fileType: 'PDF',
+    url: getCircularUrl('ACC_Center_List.pdf'),
+  },
+  {
+    id: 'circ-acc-feb-2018',
+    tag: 'ACC • FEB 2018',
+    title: 'ACC Centers List (Till Feb 2018)',
+    category: 'Circulars',
+    fileType: 'XLSX',
+    url: getCircularUrl('ACC_Centers_List_(TILL_Feb_2018).xlsx'),
+  },
+  {
+    id: 'circ-acc-may-2018-xlsx',
+    tag: 'ACC • MAY 2018',
+    title: 'ACC Centers List (Till May 2018)',
+    category: 'Circulars',
+    fileType: 'XLSX',
+    url: getCircularUrl('ACC_Centers_list_(TILL-May-2018).xlsx'),
+  },
+  {
+    id: 'circ-acc-aug-2017-xlsx',
+    tag: 'ACC • AUG 2017',
+    title: 'ACC Centers List (Aug 2017)',
+    category: 'Circulars',
+    fileType: 'XLSX',
+    url: getCircularUrl('ACC_Centers_list-AUG2017.xlsx'),
+  },
+  {
+    id: 'circ-acc-nov-2017',
+    tag: 'ACC • NOV 2017',
+    title: 'ACC Centers List (Till 30th Nov 2017)',
+    category: 'Circulars',
+    fileType: 'XLSX',
+    url: getCircularUrl('ACC_Centers_list1_(TILL_30TH_NOV_2017).xlsx'),
+  },
+  {
+    id: 'circ-acc-apr-2019',
+    tag: 'ACC • APR 2019',
+    title: 'ACC Centers List (Till April 2019)',
+    category: 'Circulars',
+    fileType: 'XLSX',
+    url: getCircularUrl('ACC_Centers_list1_(TILL_APRIL_2019).xlsx'),
+  },
+  {
+    id: 'circ-acc-jan-2018-xlsx',
+    tag: 'ACC • JAN 2018',
+    title: 'ACC Centers List (Till Jan 2018)',
+    category: 'Circulars',
+    fileType: 'XLSX',
+    url: getCircularUrl('ACC_Centers_list1_(TILL_JAN_2018).xlsx'),
+  },
+  {
+    id: 'circ-acc-may-2018-pdf',
+    tag: 'ACC • MAY 2018',
+    title: 'ACC Details as on May 2018',
+    category: 'Circulars',
+    fileType: 'PDF',
+    url: getCircularUrl('ACC_Details_as_on_May_2018.pdf'),
+  },
+  {
+    id: 'circ-active-list',
+    tag: 'CIRCULAR • LIST',
+    title: 'Active List',
+    category: 'Circulars',
+    fileType: 'XLSX',
+    url: getCircularUrl('Active_list.xlsx'),
+  },
+  {
+    id: 'circ-app-preservation',
+    tag: 'CIRCULAR • POLICY',
+    title: 'Application Preservation',
+    category: 'Circulars',
+    fileType: 'PDF',
+    url: getCircularUrl('Application Preservation.pdf'),
+  },
+  {
+    id: 'circ-aug-2017-pdf',
+    tag: 'CIRCULAR • AUG 2017',
+    title: 'Circular — August 2017',
+    category: 'Circulars',
+    fileType: 'PDF',
+    url: getCircularUrl('Aug-2017.pdf'),
+  },
+  {
+    id: 'circ-instructions',
+    tag: 'CIRCULAR • GUIDELINES',
+    title: 'Instructions',
+    category: 'Circulars',
+    fileType: 'PDF',
+    url: getCircularUrl('instructions.pdf'),
+  },
+  {
+    id: 'circ-jan-2018-pdf',
+    tag: 'CIRCULAR • JAN 2018',
+    title: 'Circular — January 2018',
+    category: 'Circulars',
+    fileType: 'PDF',
+    url: getCircularUrl('january-2018.pdf'),
+  },
+  {
+    id: 'circ-jun-2017',
+    tag: 'CIRCULAR • JUN 2017',
+    title: 'Circular — June 2017',
+    category: 'Circulars',
+    fileType: 'PDF',
+    url: getCircularUrl('June_2017.pdf'),
+  },
+  {
+    id: 'circ-mar-2017-xlsx',
+    tag: 'CIRCULAR • MAR 2017',
+    title: 'Circular — March 2017 (Sheet)',
+    category: 'Circulars',
+    fileType: 'XLSX',
+    url: getCircularUrl('march_2017.xlsx'),
+  },
+  {
+    id: 'circ-mar-pdf',
+    tag: 'CIRCULAR • MARCH',
+    title: 'Circular — March',
+    category: 'Circulars',
+    fileType: 'PDF',
+    url: getCircularUrl('March.pdf'),
+  },
+];
+
+const PUBLICATIONS: PublicationItem[] = [
+  ...GBM_PUBLICATIONS,
+  ...OTHER_PUBLICATIONS,
+  ...CIRCULAR_PUBLICATIONS,
+];
+
+function CategoryIcon({ category }: { category: PublicationItem['category'] }) {
+  switch (category) {
+    case 'GBM':
+      return <Archive className="w-5 h-5 text-emerald-700" />;
+    case 'Circulars':
+      return <FileText className="w-5 h-5 text-emerald-700" />;
+    case 'Act Books':
+      return <Scale className="w-5 h-5 text-emerald-700" />;
+    case 'Audit Reports':
+      return <FileSpreadsheet className="w-5 h-5 text-emerald-700" />;
+    case 'Yashasvini':
+      return <HeartHandshake className="w-5 h-5 text-emerald-700" />;
+    case 'Formats':
+      return <FolderKanban className="w-5 h-5 text-emerald-700" />;
+    default:
+      return <BookOpen className="w-5 h-5 text-emerald-700" />;
   }
-
-  if (currentField.length > 0 || currentRow.length > 0) {
-    currentRow.push(currentField.trim());
-    if (currentRow.some((cell) => cell !== '')) {
-      rows.push(currentRow);
-    }
-  }
-
-  return rows;
 }
 
-function extractDateFromBanner(rows: string[][]): string {
-  const joined = rows
-    .slice(0, 8)
-    .flat()
-    .join(' ');
-  const match = joined.match(/\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b/);
-  return match ? match[0] : '';
-}
+export default function PublicationsPage() {
+  const [selectedCategory, setSelectedCategory] = useState<PublicationCategory>('All');
+  const [searchQuery, setSearchQuery] = useState('');
 
-function mapCsvToCases(csvText: string): CourtCase[] {
-  const parsed = parseCsvRows(csvText);
-  if (parsed.length === 0) return [];
-
-  const bannerDate = extractDateFromBanner(parsed);
-
-  const headerRowIndex = parsed.findIndex((row) => {
-    const line = row.join(' ');
-    return (
-      line.includes('ವ್ಯಾಜ್ಯ ಸಂಖ್ಯೆ') ||
-      line.includes('ಕ್ರ.ಸಂ') ||
-      line.toLowerCase().includes('case no')
-    );
-  });
-
-  const dataRows =
-    headerRowIndex >= 0 ? parsed.slice(headerRowIndex + 1) : parsed.slice(1);
-
-  return dataRows
-    .map((cols, index) => {
-      const cleaned = cols.map((c) => c.trim());
-      const slNo = cleaned[0] || '';
-      const caseNo = cleaned[1] || '';
-      const petitioner = cleaned[2] || '';
-      const respondent = cleaned[3] || '';
-      const stage = cleaned[4] || '';
-      const nextDate = cleaned[5] || bannerDate;
-
-      const hasValidSlNo = /^\d+$/.test(slNo);
-      const looksLikeCaseNo = /[0-9/]/.test(caseNo);
-
-      if (!looksLikeCaseNo && !hasValidSlNo) {
-        return null;
-      }
-
-      if (!caseNo && !petitioner && !respondent) {
-        return null;
-      }
-
-      return {
-        slNo: slNo || index + 1,
-        caseNo,
-        petitioner,
-        respondent,
-        stage,
-        nextDate,
-      };
-    })
-    .filter((row): row is CourtCase => row !== null);
-}
-
-export default function CourtPage() {
-  const { locale } = useLanguage();
-  const [casesData, setCasesData] = useState<CourtCase[]>(FALLBACK_CASES_DATA);
-  const [isLoading, setIsLoading] = useState<boolean>(Boolean(SHEET_CSV_URL));
-  const [sheetError, setSheetError] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDate, setSelectedDate] = useState('all');
-
-  const fetchSheetData = useCallback(async (signal?: AbortSignal) => {
-    const trimmedUrl = SHEET_CSV_URL.trim();
-    if (!trimmedUrl) {
-      setIsLoading(false);
-      return;
-    }
-
-    setIsLoading(true);
-    setSheetError(null);
-
-    try {
-      const res = await fetch(trimmedUrl, { cache: 'no-store', signal });
-      if (!res.ok) {
-        throw new Error(`Sheet request failed (${res.status})`);
-      }
-      const csvText = await res.text();
-      const mapped = mapCsvToCases(csvText);
-      if (mapped.length > 0) {
-        setCasesData(mapped);
-      } else {
-        setSheetError('Published sheet returned no case rows; showing fallback records.');
-      }
-    } catch (err) {
-      if ((err as Error)?.name === 'AbortError') return;
-      setSheetError('Unable to fetch live Google Sheet CSV; showing fallback records.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!SHEET_CSV_URL.trim()) return;
-    const controller = new AbortController();
-    fetchSheetData(controller.signal);
-    return () => controller.abort();
-  }, [fetchSheetData]);
-
-  const uniqueDates = useMemo(() => {
-    const dates = casesData
-      .map((item) => item.nextDate.trim())
-      .filter((d) => d.length > 0 && d !== '-');
-    return Array.from(new Set(dates));
-  }, [casesData]);
-
-  const filteredCases = useMemo(() => {
-    const term = searchTerm.trim().toLowerCase();
-
-    return casesData.filter((item) => {
-      const caseNo = (item.caseNo || '').toLowerCase();
-      const pet = (item.petitioner || '').toLowerCase();
-      const res = (item.respondent || '').toLowerCase();
-      const stage = (item.stage || '').toLowerCase();
-      const nextDate = (item.nextDate || '').toLowerCase();
-
+  const filteredPublications = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return PUBLICATIONS.filter((item) => {
+      const matchesCategory =
+        selectedCategory === 'All' || item.category === selectedCategory;
       const matchesSearch =
-        !term ||
-        caseNo.includes(term) ||
-        pet.includes(term) ||
-        res.includes(term) ||
-        stage.includes(term) ||
-        nextDate.includes(term);
-
-      const matchesDate = selectedDate === 'all' || item.nextDate.trim() === selectedDate;
-
-      return matchesSearch && matchesDate;
+        !q ||
+        item.title.toLowerCase().includes(q) ||
+        item.tag.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q);
+      return matchesCategory && matchesSearch;
     });
-  }, [casesData, searchTerm, selectedDate]);
-
-  const handleReset = () => {
-    setSearchTerm('');
-    setSelectedDate('all');
-  };
+  }, [selectedCategory, searchQuery]);
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* HERO BANNER */}
-      <CourtHero />
+    <div className="min-h-screen bg-slate-50 text-slate-800">
+      <section className="relative bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 text-white py-14 px-4 sm:px-6 lg:px-8 border-b border-emerald-800/60">
+        <div className="max-w-5xl mx-auto text-center space-y-3">
+          <span className="inline-block text-[11px] font-bold tracking-widest uppercase px-3 py-1 rounded-full bg-emerald-800/70 border border-emerald-500/40 text-emerald-100">
+            Knowledge Management
+          </span>
+          <h1 className="text-2xl sm:text-4xl font-black tracking-wide uppercase">
+            Publications &amp; Resources
+          </h1>
+          <p className="text-xs sm:text-sm text-emerald-100/90 max-w-2xl mx-auto">
+            Empowering the World through Digital Innovation
+          </p>
+        </div>
+      </section>
 
-      {/* CASE TRACKER SECTION */}
-      <div className="max-w-7xl mx-auto my-6 px-3 sm:px-5 lg:px-6">
-        <div className="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
-          {/* Header Theme */}
-          <div className="bg-gradient-to-r from-red-950 via-rose-950 to-stone-950 text-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-rose-900/40">
-            <div className="flex items-center gap-3">
-              <Gavel className="w-5 h-5 text-amber-400 shrink-0" />
-              <div>
-                <h2 className="text-lg sm:text-xl font-bold tracking-wide">
-                  {locale === 'kn'
-                    ? 'ಲೈವ್ ಸಮಯದ ಪ್ರಕರಣಗಳ ಪಟ್ಟಿ ಮತ್ತು ಪ್ರಕರಣ ಟ್ರ್ಯಾಕರ್ (2026)'
-                    : 'Live Cause List & Case Tracker (2026)'}
-                </h2>
-                <p className="text-xs text-rose-200/80 mt-0.5">
-                  {locale === 'kn'
-                    ? 'ಪ್ರಕರಣ ಸಂಖ್ಯೆ, ಅರ್ಜಿದಾರರು, ಪ್ರತಿವಾದಿಗಳು, ಹಂತ ಅಥವಾ ದಿನಾಂಕದ ಮೂಲಕ ಹುಡುಕಿ'
-                    : 'Search cases by Case Number, Petitioner, Respondents, Stage, or Date'}
-                </p>
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {CATEGORIES.map((category) => {
+            const active = selectedCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setSelectedCategory(category)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer border ${
+                  active
+                    ? 'bg-emerald-900 text-white border-emerald-900 shadow-xs'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-700 hover:text-emerald-900'
+                }`}
+              >
+                {category}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-center gap-2.5 text-xs sm:text-sm text-amber-950">
+          <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+          <p>
+            To view Kannada Documents seamlessly, please{' '}
+            <a
+              href="https://souharda.coop/nudi.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold underline hover:text-amber-800 inline-flex items-center gap-1"
+            >
+              Download Nudi Software
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </p>
+        </div>
+
+        <div className="relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search proceedings, circulars, act books, audit reports, or formats..."
+            className="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        <div className="space-y-3">
+          {filteredPublications.length > 0 ? (
+            filteredPublications.map((item) => (
+              <div
+                key={item.id}
+                className="bg-white rounded-xl border border-slate-200/90 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs hover:border-emerald-700/50 transition"
+              >
+                <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                  <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
+                    <CategoryIcon category={item.category} />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="block text-[10px] font-extrabold tracking-wider uppercase text-slate-400">
+                      {item.tag}
+                    </span>
+                    <h2 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                      {item.title}
+                    </h2>
+                  </div>
+                </div>
+
+                <div className="shrink-0 self-end sm:self-center">
+                  {item.url ? (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download={item.fileType !== 'PDF'}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-900 hover:text-white hover:border-emerald-900 text-xs font-bold text-slate-800 transition"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Download {item.fileType}</span>
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-200 bg-amber-50 text-xs font-semibold text-amber-900">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <span>Pending Upload</span>
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
-
-            {SHEET_CSV_URL.trim() && (
+            ))
+          ) : (
+            <div className="bg-white rounded-xl border border-slate-200 p-8 text-center space-y-2">
+              <p className="text-sm font-semibold text-slate-700">
+                No publications match your current filter.
+              </p>
               <button
                 type="button"
-                onClick={() => fetchSheetData()}
-                disabled={isLoading}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-amber-300 transition-colors disabled:opacity-50 cursor-pointer shrink-0"
+                onClick={() => {
+                  setSelectedCategory('All');
+                  setSearchQuery('');
+                }}
+                className="text-xs font-bold text-emerald-800 hover:underline cursor-pointer"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-                <span>{locale === 'kn' ? 'ರಿಫ್ರೆಶ್' : 'Refresh Sheet'}</span>
+                Reset filters
               </button>
-            )}
-          </div>
-
-          <div className="p-5 sm:p-6 bg-white">
-            {sheetError && (
-              <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-950">
-                {sheetError}
-              </div>
-            )}
-
-            {/* Search and Filter Inputs */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-5">
-              <div className="md:col-span-7 relative">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder={
-                    locale === 'kn'
-                      ? 'ಪ್ರಕರಣ ಸಂಖ್ಯೆ, ಅರ್ಜಿದಾರರು, ಪ್ರತಿವಾದಿಗಳು ಅಥವಾ ಹಂತ ಹುಡುಕಿ...'
-                      : 'Search Case No, Petitioner, Respondents, or Stage...'
-                  }
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
-                />
-              </div>
-
-              <div className="md:col-span-3 relative">
-                <Calendar className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                <select
-                  value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 appearance-none cursor-pointer"
-                >
-                  <option value="all">
-                    {locale === 'kn' ? 'ಎಲ್ಲಾ ವಿಚಾರಣೆ ದಿನಾಂಕಗಳು' : 'All Hearing Dates'}
-                  </option>
-                  {uniqueDates.map((date) => (
-                    <option key={date} value={date}>
-                      {date}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="md:col-span-2">
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="w-full h-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>{locale === 'kn' ? 'ಮರುಹೊಂದಿಸಿ' : 'Reset'}</span>
-                </button>
-              </div>
             </div>
-
-            {/* Table */}
-            <div className="overflow-x-auto border border-slate-200 rounded-lg bg-white shadow-xs">
-              <table className="w-full min-w-[780px] table-fixed text-left text-sm text-slate-700">
-                <colgroup>
-                  <col className="w-12" />
-                  <col className="w-24 sm:w-28" />
-                  <col className="w-40 sm:w-48" />
-                  <col />
-                  <col className="w-44" />
-                  <col className="w-40" />
-                </colgroup>
-                <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase font-bold text-slate-600">
-                  <tr>
-                    <th className="px-2 py-3 text-[11px]">SL. NO.</th>
-                    <th className="px-2.5 py-3">CASE NO.</th>
-                    <th className="px-3 py-3">PETITIONER</th>
-                    <th className="px-4 py-3">RESPONDENTS</th>
-                    <th className="px-3 py-3">STAGE</th>
-                    <th className="px-3 py-3 text-right">NEXT DATE</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
-                  {isLoading ? (
-                    <tr>
-                      <td colSpan={6} className="px-4 py-8 text-center text-slate-500 font-medium">
-                        {locale === 'kn' ? 'ಪ್ರಕರಣಗಳ ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...' : 'Loading cause list...'}
-                      </td>
-                    </tr>
-                  ) : filteredCases.length > 0 ? (
-                    filteredCases.map((item, idx) => (
-                      <tr key={`${item.caseNo}-${item.slNo}-${idx}`} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="px-2 py-3 text-slate-400 font-semibold text-[11px]">{item.slNo}</td>
-                        <td className="px-2.5 py-3 font-bold text-slate-900 text-xs sm:text-sm whitespace-pre-line [overflow-wrap:anywhere]">
-                          {item.caseNo}
-                        </td>
-                        <td className="px-3 py-3 font-medium text-blue-600 text-xs sm:text-sm whitespace-pre-line [overflow-wrap:anywhere]">
-                          {item.petitioner}
-                        </td>
-                        <td className="px-4 py-3 font-medium text-slate-900 text-sm whitespace-pre-line break-words">
-                          {item.respondent}
-                        </td>
-                        <td className="px-3 py-3 break-words">
-                          <span
-                            className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                              item.stage.toLowerCase() === 'order'
-                                ? 'bg-amber-100 text-amber-900'
-                                : item.stage.toLowerCase() === 'evidence'
-                                  ? 'bg-orange-100 text-orange-900'
-                                  : 'bg-yellow-100 text-yellow-900'
-                            }`}
-                          >
-                            {item.stage}
-                          </span>
-                        </td>
-                        <td className="px-3 py-3 text-right font-bold text-rose-900 text-sm [overflow-wrap:anywhere]">
-                          {item.nextDate}
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={6} className="px-4 py-8 text-center text-slate-500 font-medium">
-                        {locale === 'kn' ? 'ಯಾವುದೇ ಪ್ರಕರಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ' : 'No matching cases found.'}
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="mt-3 flex items-center justify-between text-xs text-slate-500 font-medium">
-              <span>Showing {filteredCases.length} Records</span>
-            </div>
-          </div>
+          )}
         </div>
-      </div>
-
-      {/* HERO CONTENT & RESOURCES */}
-      <div
-        className="py-12 px-3 sm:px-5 lg:px-6 border-t border-slate-200 bg-white"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, rgba(226, 232, 240, 0.7) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(226, 232, 240, 0.7) 1px, transparent 1px)
-          `,
-          backgroundSize: '24px 24px',
-        }}
-      >
-        <div className="max-w-7xl mx-auto space-y-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-900 text-[11px] font-semibold">
-                {locale === 'kn'
-                  ? 'ಕರ್ನಾಟಕ ರಾಜ್ಯ ಸೌಹಾರ್ದ ಸಂಯುಕ್ತ ಸಹಕಾರಿ ನಿಯಮಿತ'
-                  : 'Karnataka State Souharda Federal Co-operative Ltd.'}
-              </div>
-
-              <h2 className="text-3xl sm:text-4xl font-black text-slate-900 leading-[1.15] tracking-tight">
-                Judicial Excellence <span className="text-amber-500 block">in Cooperatives</span>
-              </h2>
-
-              <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl">
-                {locale === 'kn'
-                  ? 'ಕೆ.ಎಸ್.ಎಸ್.ಎಫ್.ಸಿ.ಎಲ್ ನ್ಯಾಯಾಲಯವು ಕರ್ನಾಟಕ ಸೌಹಾರ್ದ ಸಹಕಾರಿ ಕಾಯ್ದೆ, ೧೯೯೭ ರ ಅಡಿಯಲ್ಲಿ ವಿವಾದಗಳನ್ನು ಬಗೆಹರಿಸಲು ಕಾರ್ಯನಿರ್ವಹಿಸುವ ವಿಶೇಷ ನ್ಯಾಯಾಧಿಕರಣವಾಗಿದೆ.'
-                  : 'The KSSFCL Court serves as a specialized tribunal for resolving disputes under the Karnataka Souharda Sahakari Act, 1997. It bridges the gap between legal complexity and cooperative harmony through streamlined arbitration.'}
-              </p>
-
-              {/* Contact Details Box */}
-              <div className="bg-white rounded-xl border-2 border-rose-950/20 overflow-hidden shadow-lg">
-                <div className="bg-gradient-to-r from-red-950 via-rose-950 to-stone-950 text-white px-5 py-3 flex items-center gap-2.5 border-b border-rose-900/40">
-                  <FileText className="w-5 h-5 text-amber-400 shrink-0" />
-                  <h3 className="text-base sm:text-lg font-black tracking-wider uppercase">
-                    441 Court Wing Contact Details
-                  </h3>
-                </div>
-
-                <div className="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-5 text-slate-700">
-                  <div className="flex items-start gap-3 sm:col-span-2">
-                    <MapPin className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-black text-amber-600 text-base sm:text-lg block mb-0.5">
-                        Court Location
-                      </span>
-                      <div className="text-slate-800 font-medium text-sm sm:text-base leading-relaxed space-y-0.5">
-                        <p>Souharda Sahakari Soudha,</p>
-                        <p>No. 68, 1st Floor, Margosa Road,</p>
-                        <p>Malleshwaram, Bengaluru - 560003</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Mail className="w-5 h-5 text-rose-900 shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-bold text-slate-900 text-sm sm:text-base block mb-0.5">
-                        Official Court Email
-                      </span>
-                      <a
-                        href="mailto:441court@souharda.coop"
-                        className="text-rose-900 font-bold hover:underline text-sm sm:text-base"
-                      >
-                        441court@souharda.coop
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Phone className="w-5 h-5 text-rose-900 shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-bold text-slate-900 text-sm sm:text-base block mb-0.5">
-                        Helpline Lines
-                      </span>
-                      <p className="text-slate-800 font-bold text-sm sm:text-base">
-                        080 - 23378375 / 76 / 77 / 78
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5">
-              <div className="bg-[#0D1527] text-white p-5 sm:p-6 rounded-2xl shadow-xl border border-slate-800 space-y-5">
-                <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-                  <h3 className="text-lg font-bold text-white tracking-wide">
-                    {locale === 'kn'
-                      ? 'ಪ್ರಮುಖ ನ್ಯಾಯಾಂಗ ಡೌನ್‌ಲೋಡ್‌ಗಳು ಮತ್ತು ಸಂಪನ್ಮೂಲಗಳು'
-                      : 'Key Judicial Downloads & Resources'}
-                  </h3>
-                  <span className="w-2.5 h-2.5 bg-amber-400 rounded-full animate-pulse"></span>
-                </div>
-
-                <div className="space-y-3">
-                  <a
-                    href="/assets/pdf/2022/Arbitration/ABN_list.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block bg-[#162136] border border-slate-800/80 p-4 rounded-lg flex items-start gap-3 hover:border-amber-500/50 hover:bg-[#1b2942] transition-all group"
-                  >
-                    <span className="w-3 h-3 bg-amber-400 rounded-full shrink-0 mt-1"></span>
-                    <div className="flex-1">
-                      <h4 className="font-bold text-sm sm:text-base text-white group-hover:text-amber-400 transition-colors leading-snug">
-                        ಜಿಲ್ಲಾವಾರು ಮಧ್ಯಸ್ಥದಾರರ ಪಟ್ಟಿ (Arbitrator List)
-                      </h4>
-                      <p className="text-xs text-slate-300 mt-0.5 font-medium">Download PDF &bull; Updated Directory</p>
-                    </div>
-                  </a>
-
-                  <a
-                    href="/assets/pdf/2018/EP_Court_Fee_Structure.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block bg-[#162136] border border-slate-800/80 p-4 rounded-lg flex items-start gap-3 hover:border-indigo-500/50 hover:bg-[#1b2942] transition-all group"
-                  >
-                    <span className="w-3 h-3 bg-indigo-400 rounded-full shrink-0 mt-1"></span>
-                    <div className="flex-1">
-                      <h4 className="font-bold text-sm sm:text-base text-white group-hover:text-indigo-300 transition-colors leading-snug">
-                        EP Court Fee Structure
-                      </h4>
-                      <p className="text-xs text-slate-300 mt-0.5 font-medium">
-                        Execution Petition fee details & guidelines
-                      </p>
-                    </div>
-                  </a>
-
-                  <a
-                    href="/assets/pdf/2016/2016-07-28_08-33-24.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block bg-[#162136] border border-slate-800/80 p-4 rounded-lg flex items-start gap-3 hover:border-cyan-500/50 hover:bg-[#1b2942] transition-all group"
-                  >
-                    <span className="w-3 h-3 bg-cyan-400 rounded-full shrink-0 mt-1"></span>
-                    <div className="flex-1">
-                      <h4 className="font-bold text-sm sm:text-base text-white group-hover:text-cyan-300 transition-colors leading-snug">
-                        Notification
-                      </h4>
-                      <p className="text-xs text-slate-300 mt-0.5 font-medium">Official Gazette Notification PDF</p>
-                    </div>
-                  </a>
-
-                  <a
-                    href="/assets/Circulars/Doc/Circular_StampAct.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block bg-[#162136] border border-slate-800/80 p-4 rounded-lg flex items-start gap-3 hover:border-emerald-500/50 hover:bg-[#1b2942] transition-all group"
-                  >
-                    <span className="w-3 h-3 bg-emerald-400 rounded-full shrink-0 mt-1"></span>
-                    <div className="flex-1">
-                      <h4 className="font-bold text-sm sm:text-base text-white leading-relaxed group-hover:text-emerald-300 transition-colors">
-                        ಸೌಹಾರ್ದ ಸಹಕಾರಿಗಳ ದಾವಾ ಪಂಚಾಯ್ತಿ ನ್ಯಾಯಾಲಯ, ನಿ., ೪೪೧ ಇಲ್ಲಿ ದಾಖಲಿಸುವ ದಾವೆಗಳ ಶೀಘ್ರ ಇತ್ಯರ್ಥಕ್ಕಾಗಿ ಸಹಕಾರಿಗಳ ಪಾತ್ರ
-                      </h4>
-                      <p className="text-xs text-slate-300 mt-1 font-medium">
-                        Circular &bull; Stamp Act & Quick Settlement Guidelines
-                      </p>
-                    </div>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      </main>
     </div>
   );
 }
+
