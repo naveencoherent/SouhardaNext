@@ -33,7 +33,7 @@ const TENDERS_DATA: TenderListItem[] = [
   {
     ref: 'KSSF/TND/2026/01',
     slug: 'electrical-works-mysore-building',
-    fileUrl: '/documents/tenders/tender-document-electrical-works-mysore.pdf',
+    fileUrl: 'https://souharda.coop/regulatory/tenders/electrical-works-mysore-building/',
     descriptionEn:
       'TENDER DOCUMENT – ELECTRICAL WORKS - KSSFCL Mysore New Building Construction',
     descriptionKn:
