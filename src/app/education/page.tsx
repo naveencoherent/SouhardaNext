@@ -233,39 +233,7 @@ export default function EducationPage() {
               </ul>
             </div>
 
-            {/* Course Syllabus */}
-            <div
-              id="course-syllabus"
-              className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6"
-            >
-              <h3 className="text-lg font-bold text-slate-900 mb-4">
-                Course Syllabus
-              </h3>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {SYLLABUS_PAPERS.map((paper) => (
-                  <div
-                    key={paper.title}
-                    className="border border-slate-200 rounded-lg p-4 bg-slate-50/40"
-                  >
-                    <h4 className="text-sm font-bold text-slate-900">
-                      {paper.title}
-                    </h4>
-                    <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
-                      {paper.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-4 bg-amber-50/90 border border-amber-200 rounded-lg px-4 py-3 text-xs text-slate-700">
-                <span className="font-bold text-amber-900">
-                  Contact Classes:{" "}
-                </span>
-                6-month DCBM program coordinated with RICM Bengaluru under NCCT
-                New Delhi certification.
-              </div>
-            </div>
+           
           </div>
 
           {/* Right 4 Columns: Fees Structure + Deadlines & Contacts */}

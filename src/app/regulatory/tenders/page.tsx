@@ -7,9 +7,8 @@ import { useLanguage } from '@/context/LanguageContext';
 import RegulatoryHero, { Breadcrumb } from '@/components/common/RegulatoryHero';
 
 interface TenderListItem {
-  id: string;
-  slug: string;
   ref: string;
+  slug?: string;
   descriptionEn: string;
   descriptionKn: string;
   lastDate: string;
@@ -19,9 +18,8 @@ interface TenderListItem {
 
 const TENDERS_DATA: TenderListItem[] = [
   {
-    id: '1',
-    slug: 'electrical-works-mysore-building',
     ref: 'KSSF/TND/2026/01',
+    slug: 'electrical-works-mysore-building',
     descriptionEn:
       'TENDER DOCUMENT – ELECTRICAL WORKS - KSSFCL Mysore New Building Construction',
     descriptionKn:
@@ -31,9 +29,8 @@ const TENDERS_DATA: TenderListItem[] = [
     hasDetailPage: true,
   },
   {
-    id: '2',
-    slug: 'integrated-cooperative-erp-software',
     ref: 'KSSF/TND/2026/01A',
+    slug: 'integrated-cooperative-erp-software',
     descriptionEn: 'Implementation of Integrated Co-operative ERP Software System',
     descriptionKn: 'ಸಮೀಕೃತ ಸಹಕಾರಿ ಇಆರ್‌ಪಿ ಸಾಫ್ಟ್‌ವೇರ್ ವ್ಯವಸ್ಥೆಯ ಅನುಷ್ಠಾನ',
     lastDate: '15-Apr-2026',
@@ -41,9 +38,8 @@ const TENDERS_DATA: TenderListItem[] = [
     hasDetailPage: false,
   },
   {
-    id: '3',
-    slug: 'empanelment-financial-auditors-2026-27',
     ref: 'KSSF/TND/2026/02',
+    slug: 'empanelment-financial-auditors-2026-27',
     descriptionEn: 'Empanelment of Financial Auditors & Tax Consultants for FY 2026-27',
     descriptionKn: '೨೦೨೬-೨೭ ಸಾಲಿಗೆ ಆರ್ಥಿಕ ಲೆಕ್ಕ ಪರಿಶೋಧಕರು ಮತ್ತು ತೆರಿಗೆ ಸಲಹೆಗಾರರ ನೋಂದಣಿ',
     lastDate: '05-Apr-2026',
@@ -51,9 +47,8 @@ const TENDERS_DATA: TenderListItem[] = [
     hasDetailPage: false,
   },
   {
-    id: '4',
-    slug: 'it-infrastructure-regional-offices',
     ref: 'KSSF/TND/2026/03',
+    slug: 'it-infrastructure-regional-offices',
     descriptionEn: 'Supply and Installation of IT Infrastructure Across Regional Offices',
     descriptionKn: 'ಪ್ರಾದೇಶಿಕ ಕಚೇರಿಗಳಲ್ಲಿ ಐಟಿ ಮೂಲಸೌಕರ್ಯ ಪೂರೈಕೆ ಮತ್ತು ಅಳವಡಿಕೆ',
     lastDate: '10-Jan-2026',
@@ -61,6 +56,13 @@ const TENDERS_DATA: TenderListItem[] = [
     hasDetailPage: false,
   },
 ];
+
+function toSlug(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
 
 export default function TendersPage() {
   const langContext = useLanguage();
@@ -156,10 +158,14 @@ export default function TendersPage() {
                   filteredTenders.map((tender, index) => {
                     const description =
                       locale === 'kn' ? tender.descriptionKn : tender.descriptionEn;
-                    const detailHref = `/regulatory/tenders/${tender.slug}`;
+                    const slug = tender.slug || toSlug(tender.ref);
+                    const detailHref = `/regulatory/tenders/${slug}/`;
 
                     return (
-                      <tr key={tender.id} className="hover:bg-slate-50/80 transition-colors">
+                      <tr
+                        key={`${tender.ref}-${index}`}
+                        className="hover:bg-slate-50/80 transition-colors"
+                      >
                         <td className="py-4 px-6 text-slate-500 font-bold text-xs select-none">
                           {String(index + 1).padStart(2, '0')}
                         </td>
