@@ -47,3 +47,4 @@ jobs:
             .htaccess
             .well-known/**
             cgi-bin/**
+            documents/**
