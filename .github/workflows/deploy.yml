@@ -33,7 +33,7 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./out/
-          server-dir: /public_html/
+          server-dir: public_html/
           protocol: ftps
           security: loose
           port: 21
@@ -48,3 +48,11 @@ jobs:
             .well-known/**
             cgi-bin/**
             documents/**
+            login.cdms.souharda.coop/**
+            regulatory/**
+            services/**
+            souharda/**
+            souharda.coop/**
+            statsapi.cdms.souharda.coop/**
+            workflow.backend.cdms.souharda.coop/**
+            workflow.cdms.souharda.coop/**

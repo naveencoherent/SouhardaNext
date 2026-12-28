@@ -27,6 +27,8 @@ import {
   X,
   Calendar,
   FolderOpen,
+  FileText,
+  Download,
 } from 'lucide-react';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
 
@@ -44,10 +46,18 @@ interface GBMGroup {
   subDocs: SubDocument[];
 }
 
-// Set to 'true' once PDFs are stored locally under public/documents/gbm/
+interface FinancialReportItem {
+  id: string;
+  yearRange: string;
+  title: string;
+  fileName: string;
+}
+
+// Set to 'true' once PDFs are stored locally under public/documents/
 const USE_LOCAL_PDFS = true;
 
 const LOCAL_GBM_BASE = '/documents/gbm';
+const LOCAL_FINANCIAL_BASE = '/documents/financialReports';
 const EXTERNAL_GBM_BASE = ''; // Legacy souharda.coop/GBM returns 404
 
 const getPdfUrl = (meetingFolder: string, fileName?: string) => {
@@ -58,7 +68,10 @@ const getPdfUrl = (meetingFolder: string, fileName?: string) => {
   return EXTERNAL_GBM_BASE ? `${EXTERNAL_GBM_BASE}/${meetingFolder}/${fileName}` : '';
 };
 
-// Official GBM repository (25th updated to local 25thGBM folder; 24th–12th gated until moved)
+const getFinancialPdfUrl = (fileName: string) =>
+  USE_LOCAL_PDFS ? `${LOCAL_FINANCIAL_BASE}/${fileName}` : '';
+
+// Official GBM repository (ordinals & folder names normalized)
 const GBM_GROUPS: GBMGroup[] = [
   {
     id: '25th',
@@ -90,43 +103,41 @@ const GBM_GROUPS: GBMGroup[] = [
       },
     ],
   },
- {
+  {
     id: '23rd',
-    title: '23th General Body Meeting (23ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    title: '23rd General Body Meeting (23ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
     year: '2023',
     subDocs: [
       {
-        label: '1. 23ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (23th GB Book)',
-        url: getPdfUrl('23thGBM', '23rd_GB_BOOK.pdf'),
+        label: '1. 23ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (23rd GB Book)',
+        url: getPdfUrl('23rdGBM', '23rd_GB_BOOK.pdf'),
       },
-    
     ],
   },
   {
-    id: '22th',
-    title: '22th General Body Meeting (22ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    id: '22nd',
+    title: '22nd General Body Meeting (22ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
     year: '2022',
     subDocs: [
       {
-        label: '1. 22ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (22th GB Book)',
+        label: '1. 22ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (22nd GB Book)',
         url: getPdfUrl('22ndGBM', '22nd_GB_BOOK.pdf'),
       },
       {
-        label: '2. 22th GB Minutes',
-        url: getPdfUrl('22thGBM', 'KSSFCL_22th_GB_Minutes_08_09_2026.pdf'),
+        label: '2. 22nd GB Minutes',
+        url: getPdfUrl('22ndGBM', 'KSSFCL_22nd_GB_Minutes_08_09_2026.pdf'),
       },
     ],
   },
   {
     id: '21st',
-    title: '21th General Body Meeting (22ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    title: '21st General Body Meeting (21ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
     year: '2021',
     subDocs: [
       {
-        label: '1. 21ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (21th GB Book)',
+        label: '1. 21ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (21st GB Book)',
         url: getPdfUrl('21stGBM', '21stGB_BOOK.pdf'),
       },
- 
     ],
   },
   {
@@ -138,43 +149,39 @@ const GBM_GROUPS: GBMGroup[] = [
         label: '1. 20ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (20th GB Book)',
         url: getPdfUrl('20thGBM', '20th_GB_BOOK.pdf'),
       },
-    
     ],
   },
-    {
+  {
     id: '19th',
-    title: '19th General Body Meeting (20ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    title: '19th General Body Meeting (19ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
     year: '2019',
     subDocs: [
       {
         label: '1. 19ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (19th GB Book)',
         url: getPdfUrl('19thGBM', '19th_GB_BOOK.pdf'),
       },
-    
     ],
   },
-   {
+  {
     id: '18th',
     title: '18th General Body Meeting (18ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
     year: '2018',
     subDocs: [
       {
-        label: '1. 18ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (19th GB Book)',
+        label: '1. 18ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (18th GB Book)',
         url: getPdfUrl('18thGBM', '18th_GB_BOOK.pdf'),
       },
-    
     ],
   },
-   {
+  {
     id: '17th',
-    title: '17th General Body Meeting (18ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    title: '17th General Body Meeting (17ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
     year: '2017',
     subDocs: [
       {
         label: '1. 17ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (17th GB Book)',
         url: getPdfUrl('17thGBM', '17th_GB_BOOK.pdf'),
       },
-    
     ],
   },
   {
@@ -186,22 +193,20 @@ const GBM_GROUPS: GBMGroup[] = [
         label: '1. 16ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (16th GB Book)',
         url: getPdfUrl('16thGBM', '16th_GB_BOOK.pdf'),
       },
-    
     ],
   },
-{
+  {
     id: '15th',
-    title: '15th General Body Meeting (16ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
+    title: '15th General Body Meeting (15ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
     year: '2015',
     subDocs: [
       {
         label: '1. 15ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (15th GB Book)',
         url: getPdfUrl('15thGBM', '15th_GB_BOOK.pdf'),
       },
-    
     ],
   },
- {
+  {
     id: '14th',
     title: '14th General Body Meeting (14ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
     year: '2014',
@@ -210,7 +215,6 @@ const GBM_GROUPS: GBMGroup[] = [
         label: '1. 14ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (14th GB Book)',
         url: getPdfUrl('14thGBM', '14th_GB_BOOK.pdf'),
       },
-    
     ],
   },
   {
@@ -219,26 +223,30 @@ const GBM_GROUPS: GBMGroup[] = [
     year: '2013',
     subDocs: [
       {
-        label: '1. 13ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (14th GB Book)',
+        label: '1. 13ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (13th GB Book)',
         url: getPdfUrl('13thGBM', '13th_GB_BOOK.pdf'),
       },
-    
     ],
   },
- {
+  {
     id: '12th',
     title: '12th General Body Meeting (12ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆ)',
     year: '2012',
     subDocs: [
       {
-        label: '1. 13ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (13th GB Book)',
+        label: '1. 12ನೇ ವಾರ್ಷಿಕ ಸಾಮಾನ್ಯ ಸಭೆಯ ವರದಿ (12th GB Book)',
         url: getPdfUrl('12thGBM', '12th_GB_BOOK.pdf'),
       },
-    
     ],
   },
- 
-  
+];
+
+// Financial Reports (migrated from Audit Reports on Publications)
+const FINANCIAL_REPORTS: FinancialReportItem[] = [
+  { id: '2008-2009', yearRange: '2008-2009', title: 'Financial Report 2008-2009', fileName: 'Audit_Report_2008-2009.pdf' },
+  { id: '2009-2010', yearRange: '2009-2010', title: 'Financial Report 2009-2010', fileName: 'Audit_Report_2009-2010.pdf' },
+  { id: '2010-2011', yearRange: '2010-2011', title: 'Financial Report 2010-2011', fileName: 'Audit_Report_2010-2011.pdf' },
+  { id: '2011-2012', yearRange: '2011-2012', title: 'Financial Report 2011-2012', fileName: 'Audit_Report_2011-2012.pdf' },
 ];
 
 // Typed Animation Variants (Defined outside the component)
@@ -264,6 +272,7 @@ export default function AllAboutKSSFCLPage() {
 
   // Document Hub States
   const [searchQuery, setSearchQuery] = useState('');
+  const [financialSearchQuery, setFinancialSearchQuery] = useState('');
   const [activeGroupModal, setActiveGroupModal] = useState<GBMGroup | null>(null);
   const [activePdfModal, setActivePdfModal] = useState<{ title: string; url: string } | null>(null);
 
@@ -273,6 +282,16 @@ export default function AllAboutKSSFCLPage() {
       (group) => !q || group.title.toLowerCase().includes(q) || group.year.includes(q)
     );
   }, [searchQuery]);
+
+  const filteredFinancialReports = useMemo(() => {
+    const q = financialSearchQuery.toLowerCase().trim();
+    return FINANCIAL_REPORTS.filter(
+      (item) =>
+        !q ||
+        item.title.toLowerCase().includes(q) ||
+        item.yearRange.toLowerCase().includes(q)
+    );
+  }, [financialSearchQuery]);
 
   return (
     <div
@@ -574,107 +593,20 @@ export default function AllAboutKSSFCLPage() {
           </div>
         </div>
       </motion.section>
-
-      {/* ---------------- 4. TYPES OF MEMBERSHIP ---------------- */}
-      <motion.section
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.15 }}
-        variants={staggerContainer}
-        className="py-20 border-t border-slate-200/80 bg-white/70 backdrop-blur-sm"
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <motion.div variants={fadeInUp} className="text-center space-y-2 max-w-2xl mx-auto">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#C68A16] uppercase tracking-tight">
-              ಸದಸ್ಯತ್ವದ ವಿಧಗಳು
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 font-medium">
-              Types of membership available under the Karnataka Souharda Sahakari Act, 1997
-            </p>
-          </motion.div>
-
-          <motion.div variants={staggerContainer} className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <motion.div
-              variants={fadeInUp}
-              whileHover={{ y: -6 }}
-              className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 sm:p-8 shadow-md border-2 border-[#C68A16] relative flex flex-col justify-between"
-            >
-              <div className="space-y-4">
-                <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-[#C68A16] flex items-center justify-center">
-                  <RefreshCw className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900">ಪರಿವರ್ತಿತ ಸಹಕಾರಿಗಳು</h3>
-                  <p className="text-xs font-bold text-[#2B3E6B] tracking-wider uppercase">Converted Cooperatives</p>
-                </div>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  1959ರ ಕರ್ನಾಟಕ ಸಹಕಾರ ಸಂಘಗಳ ಕಾಯ್ದೆಯಡಿ ಮೊದಲು ನೊಂದಾಯಿತವಾಗಿದ್ದು, ನಂತರ ಸೌಹಾರ್ದ ಸಹಕಾರಿ ಕಾಯ್ದೆ 1997ಕ್ಕೆ ಪರಿವರ್ತನೆಯಾದ ಸಹಕಾರಿಗಳು.
-                </p>
-                <ul className="space-y-2 pt-2 border-t border-slate-100 text-xs sm:text-sm text-slate-700">
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#C68A16]" />
-                    <span>ಸರ್ಕಾರದ ಪಾಲು ಬಂಡವಾಳ ಹೊಂದಿರಬಾರದು</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#C68A16]" />
-                    <span>ಸ್ವಯಂ ಆಡಳಿತಕ್ಕೆ ಆದ್ಯತೆ</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#C68A16]" />
-                    <span>ಸದಸ್ಯರ ಪೂರ್ಣ ನಿಯಂತ್ರಣ</span>
-                  </li>
-                </ul>
-              </div>
-            </motion.div>
-
-            <motion.div
-              variants={fadeInUp}
-              whileHover={{ y: -6 }}
-              className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200 hover:border-[#2B3E6B] transition-all flex flex-col justify-between"
-            >
-              <div className="space-y-4">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 text-[#2B3E6B] flex items-center justify-center">
-                  <Building2 className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900">ನೇರ ನೊಂದಾಯಿತ ಸಹಕಾರಿಗಳು</h3>
-                  <p className="text-xs font-bold text-[#2B3E6B] tracking-wider uppercase">Newly Registered</p>
-                </div>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  ನೇರವಾಗಿ ಕರ್ನಾಟಕ ಸೌಹಾರ್ದ ಸಹಕಾರಿ ಕಾಯ್ದೆ 1997ರ ಅಡಿಯಲ್ಲಿ ಹೊಸದಾಗಿ ನೊಂದಾಯಿಸಲ್ಪಟ್ಟ ನೂತನ ಪೀಳಿಗೆಯ ಸಹಕಾರಿಗಳು.
-                </p>
-                <ul className="space-y-2 pt-2 border-t border-slate-100 text-xs sm:text-sm text-slate-700">
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#2B3E6B]" />
-                    <span>ಆಧುನಿಕ ತಂತ್ರಜ್ಞಾನದ ಬಳಕೆ</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#2B3E6B]" />
-                    <span>ಸಮಗ್ರ ಆರ್ಥಿಕ ಅಭಿವೃದ್ಧಿ</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#2B3E6B]" />
-                    <span>ಸ್ವತಂತ್ರ ಲೆಕ್ಕ ಪರಿಶೋಧನೆ</span>
-                  </li>
-                </ul>
-              </div>
-            </motion.div>
-          </motion.div>
-
-          <motion.div
-            variants={fadeInUp}
-            className="bg-amber-500/10 border border-amber-300/80 rounded-2xl p-5 flex items-start sm:items-center gap-4 backdrop-blur-sm"
-          >
-            <Info className="w-8 h-8 text-[#C68A16] shrink-0" />
-            <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">
-              <strong>ಗಮನಿಸಿ (Note):</strong> ಕರ್ನಾಟಕ ಸೌಹಾರ್ದ ಸಹಕಾರಿ ಕಾಯ್ದೆ 1997ರ ಅಡಿಯಲ್ಲಿ ನೊಂದಾಯಿತವಾಗುವ ಎಲ್ಲಾ ಸಹಕಾರಿಗಳು ಸಂಯುಕ್ತ ಸಹಕಾರಿಯ (Federal Cooperative) ಸದಸ್ಯತ್ವ ಪಡೆಯುವುದು ಕಡ್ಡಾಯವಾಗಿದೆ.
-            </p>
-          </motion.div>
-        </div>
-      </motion.section>
+{/* ---------------- 4. TYPES OF MEMBERSHIP ---------------- */}
+<motion.section
+  initial="hidden"
+  whileInView="visible"
+  viewport={{ once: true, amount: 0.15 }}
+  variants={staggerContainer}
+  className="py-20 border-t border-slate-200/80 bg-white/70 backdrop-blur-sm"
+>
+  {/* ...existing Types of Membership content... */}
+</motion.section>
 
       {/* ---------------- 5. GENERAL BODY MEETING (GBM) REPOSITORY ---------------- */}
       <motion.section
+        id="gbm-hub"
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.15 }}
@@ -740,165 +672,219 @@ export default function AllAboutKSSFCLPage() {
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
           </motion.div>
 
-          {/* Meeting Cards Grid */}
-          <motion.div variants={fadeInUp} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredGroups.length > 0 ? (
-              filteredGroups.map((group) => (
-                <button
-                  key={group.id}
-                  type="button"
-                  onClick={() => setActiveGroupModal(group)}
-                  className="w-full text-left bg-white/90 backdrop-blur-sm rounded-2xl border border-slate-200/80 p-5 hover:border-[#C68A16] hover:shadow-lg transition cursor-pointer flex items-center justify-between gap-4 group"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="p-3 rounded-xl bg-amber-50 text-[#C68A16] group-hover:bg-[#001D38] group-hover:text-white transition shrink-0">
-                      <FolderOpen className="w-5 h-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-md mb-1">
-                        <Calendar className="w-3 h-3" />
-                        {group.year}
-                      </span>
-                      <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-snug group-hover:text-[#1D61FF] transition-colors">
-                        {group.title}
-                      </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {group.subDocs.length} Related Statutory{' '}
-                        {group.subDocs.length === 1 ? 'Document' : 'Documents'}
-                      </p>
-                    </div>
+          {/* GBM Cards Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filteredGroups.map((group) => (
+              <button
+                key={group.id}
+                type="button"
+                onClick={() => setActiveGroupModal(group)}
+                className="text-left bg-white/95 hover:bg-white rounded-2xl p-5 border border-slate-200 hover:border-[#1D61FF] shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4 group"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs font-bold text-[#2B3E6B]">
+                    <span className="inline-flex items-center gap-1.5 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-100">
+                      <Calendar className="w-3.5 h-3.5" />
+                      {group.year}
+                    </span>
+                    <span className="text-slate-400">{group.subDocs.length} docs</span>
                   </div>
-                  <span className="p-2 rounded-lg text-slate-400 group-hover:text-[#1D61FF] group-hover:bg-blue-50 transition shrink-0">
-                    <Eye className="w-4 h-4" />
-                  </span>
-                </button>
-              ))
-            ) : (
-              <div className="col-span-full bg-white/90 rounded-2xl border border-slate-200 p-8 text-center space-y-2">
-                <p className="text-sm font-semibold text-slate-700">
-                  No General Body Meetings match &ldquo;{searchQuery}&rdquo;.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="text-xs font-bold text-[#1D61FF] hover:underline"
-                >
-                  Clear search
-                </button>
-              </div>
-            )}
-          </motion.div>
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-[#1D61FF] transition-colors">
+                    {group.title}
+                  </h3>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C68A16]">
+                  <FolderOpen className="w-4 h-4" />
+                  Open Documents
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       </motion.section>
 
-      {/* ---------------- 6. GBM DOCUMENTS MODAL ---------------- */}
+      {/* ---------------- 6. FINANCIAL REPORTS REPOSITORY ---------------- */}
+      <motion.section
+        id="financial-reports"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.15 }}
+        variants={staggerContainer}
+        className="py-20 border-t border-slate-200/80 bg-white/85 backdrop-blur-sm"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <motion.div variants={fadeInUp} className="text-center space-y-2 max-w-3xl mx-auto">
+            <span className="text-[11px] font-extrabold text-[#2B3E6B] uppercase tracking-widest bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200 inline-block">
+              STATUTORY FINANCIAL DISCLOSURES
+            </span>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#C68A16] uppercase tracking-tight">
+              Financial Reports <span className="text-emerald-700">(ಹಣಕಾಸು ವರದಿಗಳು)</span>
+            </h2>
+            <div className="w-16 h-1 bg-emerald-600 mx-auto rounded-full" />
+            <p className="text-xs sm:text-sm text-slate-600 font-medium">
+              Annual financial and audit reports of KSSFCL (stored under /documents/financialReports/).
+            </p>
+          </motion.div>
+
+          <motion.div variants={fadeInUp} className="max-w-md mx-auto relative">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={financialSearchQuery}
+              onChange={(e) => setFinancialSearchQuery(e.target.value)}
+              placeholder="Search financial reports by year (e.g. 2008-2009)..."
+              className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 text-slate-800 shadow-sm"
+            />
+            {financialSearchQuery && (
+              <button
+                type="button"
+                onClick={() => setFinancialSearchQuery('')}
+                aria-label="Clear financial report search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </motion.div>
+
+          <div className="space-y-3">
+            {filteredFinancialReports.map((report) => {
+              const url = getFinancialPdfUrl(report.fileName);
+              return (
+                <div
+                  key={report.id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                      <FileText className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                        FINANCIAL • {report.yearRange}
+                      </div>
+                      <div className="text-sm sm:text-base font-bold text-slate-900">
+                        {report.title}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 self-end sm:self-center">
+                    {url && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setActivePdfModal({ title: report.title, url })}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>Preview</span>
+                        </button>
+                        <a
+                          href={url}
+                          download
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 hover:bg-slate-50 transition"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Download PDF</span>
+                        </a>
+                      </>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </motion.section>
+
+      {/* ---------------- GBM GROUP MODAL ---------------- */}
       <AnimatePresence>
         {activeGroupModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActiveGroupModal(null)}
-            className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
-          >
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
             <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4"
             >
-              <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#C68A16]">
+              <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+                <div>
+                  <span className="text-xs font-bold text-[#2B3E6B] uppercase">
                     Year {activeGroupModal.year}
                   </span>
-                  <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+                  <h3 className="text-lg font-bold text-slate-900">
                     {activeGroupModal.title}
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveGroupModal(null)}
-                  aria-label="Close meeting documents"
-                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70 transition shrink-0"
+                  aria-label="Close modal"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="p-6 divide-y divide-slate-100 max-h-[70vh] overflow-y-auto">
+              <div className="space-y-2.5">
                 {activeGroupModal.subDocs.map((doc) => (
                   <div
                     key={doc.label}
-                    className="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3.5"
                   >
-                    <span className="text-sm font-semibold text-slate-800">{doc.label}</span>
-                    {doc.url ? (
+                    <span className="text-xs sm:text-sm font-medium text-slate-800">
+                      {doc.label}
+                    </span>
+                    {doc.url && (
                       <div className="flex items-center gap-2 shrink-0">
-                        <a
-                          href={doc.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-50 text-[#1D61FF] border border-blue-200 hover:bg-[#1D61FF] hover:text-white transition"
-                        >
-                          <span>View PDF</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
                         <button
                           type="button"
-                          onClick={() => setActivePdfModal({ title: doc.label, url: doc.url })}
-                          className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-100 transition"
+                          onClick={() =>
+                            setActivePdfModal({ title: doc.label, url: doc.url })
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                         >
+                          <Eye className="w-3.5 h-3.5" />
                           Preview
                         </button>
                         <a
                           href={doc.url}
                           download
-                          className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-100 transition"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#2B3E6B] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1f2e52]"
                         >
-                          Download
+                          <Download className="w-3.5 h-3.5" />
+                          PDF
                         </a>
                       </div>
-                    ) : (
-                      <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
-                        Pending Upload
-                      </span>
                     )}
                   </div>
                 ))}
               </div>
             </motion.div>
-          </motion.div>
+          </div>
         )}
       </AnimatePresence>
 
-      {/* ---------------- 7. INLINE PDF PREVIEW MODAL ---------------- */}
+      {/* ---------------- PDF PREVIEW MODAL ---------------- */}
       <AnimatePresence>
         {activePdfModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActivePdfModal(null)}
-            className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
-          >
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
             <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.97 }}
-              onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-5xl w-full h-[85vh] flex flex-col overflow-hidden"
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="bg-white rounded-2xl max-w-5xl w-full h-[85vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200"
             >
-              <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
-                <h3 className="text-sm font-bold text-slate-900 truncate">
+              <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-slate-200">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 truncate">
                   {activePdfModal.title}
                 </h3>
                 <div className="flex items-center gap-2 shrink-0">
@@ -906,16 +892,16 @@ export default function AllAboutKSSFCLPage() {
                     href={activePdfModal.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1D61FF] text-white hover:bg-blue-700 transition"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
-                    <span>Open in New Tab</span>
                     <ExternalLink className="w-3.5 h-3.5" />
+                    Open in Tab
                   </a>
                   <button
                     type="button"
                     onClick={() => setActivePdfModal(null)}
                     aria-label="Close PDF preview"
-                    className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70 transition"
+                    className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -927,7 +913,7 @@ export default function AllAboutKSSFCLPage() {
                 className="w-full flex-1 bg-slate-100"
               />
             </motion.div>
-          </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </div>

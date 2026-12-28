@@ -8,7 +8,6 @@ import {
   AlertCircle,
   Search,
   BookOpen,
-  FileSpreadsheet,
   Archive,
   Scale,
   ShieldCheck,
@@ -19,10 +18,10 @@ import {
 
 type PublicationCategory =
   | 'All'
+  | 'Publications'
   | 'GBM'
   | 'Circulars'
   | 'Act Books'
-  | 'Audit Reports'
   | 'Yashasvini'
   | 'Formats';
 
@@ -43,17 +42,17 @@ interface PublicationItem {
   id: string;
   tag: string;
   title: string;
-  category: Exclude<PublicationCategory, 'All'>;
+category: Exclude<PublicationCategory, 'All'>;
   fileType: 'PDF' | 'DOC' | 'XLSX';
   url: string;
 }
 
 const CATEGORIES: PublicationCategory[] = [
   'All',
+  'Publications',
   'GBM',
   'Circulars',
   'Act Books',
-  'Audit Reports',
   'Yashasvini',
   'Formats',
 ];
@@ -91,10 +90,6 @@ const getActPdfUrl = (fileName?: string) =>
 const LOCAL_YASHASVINI_BASE = '/documents/yashasvini';
 const getYashasviniUrl = (fileName?: string) =>
   fileName ? `${LOCAL_YASHASVINI_BASE}/${encodeURIComponent(fileName)}` : '';
-
-const LOCAL_AUDIT_BASE = '/documents/audit_reports';
-const getAuditUrl = (fileName?: string) =>
-  fileName ? `${LOCAL_AUDIT_BASE}/${encodeURIComponent(fileName)}` : '';
 
 const LOCAL_FORMATS_BASE = '/documents/formats';
 const getFormatUrl = (fileName?: string) =>
@@ -577,58 +572,6 @@ const YASHASVINI_PUBLICATIONS: PublicationItem[] = [
   },
 ];
 
-const AUDIT_PUBLICATIONS: PublicationItem[] = [
-  {
-    id: 'audit-1',
-    tag: 'AUDIT • 2008-2009',
-    title: 'Audit Report 2008-2009',
-    category: 'Audit Reports',
-    fileType: 'PDF',
-    url: getAuditUrl('Audit report 2008-2009.pdf'),
-  },
-  {
-    id: 'audit-2',
-    tag: 'AUDIT • 2009-2010',
-    title: 'Audit Report 2009-2010',
-    category: 'Audit Reports',
-    fileType: 'PDF',
-    url: getAuditUrl('Audit Report 2009-2010.pdf'),
-  },
-  {
-    id: 'audit-3',
-    tag: 'AUDIT • 2010-2011',
-    title: 'Audit Report 2010-2011',
-    category: 'Audit Reports',
-    fileType: 'PDF',
-    url: getAuditUrl('Audit Report 2010-2011.pdf'),
-  },
-  {
-    id: 'audit-4',
-    tag: 'AUDIT • 2011-2012',
-    title: 'Audit Report 2011-2012',
-    category: 'Audit Reports',
-    fileType: 'PDF',
-    url: getAuditUrl('Audit Report 2011-2012.pdf'),
-  },
-  {
-    id: 'audit-5',
-    tag: 'AUDIT • 2014-15',
-    title: 'Audit Report 2014-15',
-    category: 'Audit Reports',
-    fileType: 'PDF',
-    url: getAuditUrl('Audit Report 2014-15.pdf'),
-  },
-  {
-    id: 'audit-6',
-    tag: 'AUDIT • BANK',
-    title: 'Bank Audit Report',
-    category: 'Audit Reports',
-    fileType: 'PDF',
-    url: getAuditUrl('bank_audit.pdf'),
-  },
-];
-
-// Add dedicated /documents/formats/ entries here (using fmt-1, fmt-2, ... IDs so they never collide with OTHER_PUBLICATIONS).
 const FORMAT_PUBLICATIONS: PublicationItem[] = [
   {
     id: 'fmt-1',
@@ -720,25 +663,147 @@ const FORMAT_PUBLICATIONS: PublicationItem[] = [
   },
 ];
 
+const LOCAL_PUBLICATIONS_BASE = '/documents/publications';
+const getPublicationUrl = (fileName: string) =>
+  `${LOCAL_PUBLICATIONS_BASE}/${encodeURIComponent(fileName)}`;
+const getJudgementUrl = (fileName: string) =>
+  `${LOCAL_PUBLICATIONS_BASE}/judgements/${encodeURIComponent(fileName)}`;
+
+const PUBLICATIONS_ITEMS: PublicationItem[] = [
+  {
+    id: 'pub-sahakara-avalokhana',
+    tag: 'PUBLICATION • PDF',
+    title: 'Sahakara Avalokhana',
+    category: 'Publications',
+    fileType: 'PDF',
+    url: getPublicationUrl('Sahakara_Avalokhana.pdf'),
+  },
+  {
+    id: 'pub-model-bye-law-pdf',
+    tag: 'PUBLICATION • PDF',
+    title: 'Model Bye-Law',
+    category: 'Publications',
+    fileType: 'PDF',
+    url: getPublicationUrl('Model_Bye_Law.pdf'),
+  },
+  {
+    id: 'pub-model-bye-law-jpg',
+    tag: 'PUBLICATION • COVER',
+    title: 'Model Bye-Law (Cover)',
+    category: 'Publications',
+    fileType: 'PDF',
+    url: getPublicationUrl('ModelBylaw.JPG'),
+  },
+  {
+    id: 'pub-eng-act-pdf',
+    tag: 'PUBLICATION • PDF',
+    title: 'English Act Book',
+    category: 'Publications',
+    fileType: 'PDF',
+    url: getPublicationUrl('english_Act_book.pdf'),
+  },
+  {
+    id: 'pub-kan-act-pdf',
+    tag: 'PUBLICATION • PDF',
+    title: 'Kannada Act Book',
+    category: 'Publications',
+    fileType: 'PDF',
+    url: getPublicationUrl('kannada_act_book.pdf'),
+  },
+  {
+    id: 'pub-hc-judgement-en',
+    tag: 'JUDGEMENTS • PDF',
+    title: 'High Court Judgement Book (English)',
+    category: 'Publications',
+    fileType: 'PDF',
+    url: getJudgementUrl('01_High_Court_Judgement_book.pdf'),
+  },
+  {
+    id: 'pub-it-judgement',
+    tag: 'JUDGEMENTS • PDF',
+    title: 'Income Tax Judgement Book',
+    category: 'Publications',
+    fileType: 'PDF',
+    url: getJudgementUrl('02_Income_tax_Judgement_Book.pdf'),
+  },
+  {
+    id: 'pub-hc-judgement-kn',
+    tag: 'JUDGEMENTS • PDF',
+    title: 'High Court Judgement Book (Kannada)',
+    category: 'Publications',
+    fileType: 'PDF',
+    url: getJudgementUrl('03_High_Court_Judgement_book_Kannada.pdf'),
+  },
+  {
+    id: 'pub-coop-principal',
+    tag: 'JUDGEMENTS • PDF',
+    title: 'Cooperative Principal Book (Shashidar Yele)',
+    category: 'Publications',
+    fileType: 'PDF',
+    url: getJudgementUrl('05_Cooperative_Principal_Book_Shashidar_yele.pdf'),
+  },
+  {
+    id: 'pub-sdg-book',
+    tag: 'JUDGEMENTS • PDF',
+    title: 'Sustainable Development Goals Book',
+    category: 'Publications',
+    fileType: 'PDF',
+    url: getJudgementUrl('06_Sustainable_Development_Goals_book.pdf'),
+  },
+  {
+    id: 'pub-jannajothi-new',
+    tag: 'JUDGEMENTS • PDF',
+    title: 'Jannajothi Book (New)',
+    category: 'Publications',
+    fileType: 'PDF',
+    url: getJudgementUrl('07_Jannajothibook_New.pdf'),
+  },
+  {
+    id: 'pub-ceo-handbook',
+    tag: 'JUDGEMENTS • PDF',
+    title: 'CEO Handbook',
+    category: 'Publications',
+    fileType: 'PDF',
+    url: getJudgementUrl('08_CEO_Handbook_compressed.pdf'),
+  },
+  {
+    id: 'pub-service-rules',
+    tag: 'JUDGEMENTS • PDF',
+    title: 'Souharda Sahakari Model Service Rules',
+    category: 'Publications',
+    fileType: 'PDF',
+    url: getJudgementUrl('09_Souharda_Sahakari_ Model_Service_Rules_compressed.pdf'),
+  },
+  {
+    id: 'pub-estamp-kaipidi',
+    tag: 'JUDGEMENTS • PDF',
+    title: 'E-Stamp Kaipidi',
+    category: 'Publications',
+    fileType: 'PDF',
+    url: getJudgementUrl('10_Estamp_Kaipidi_compressed.pdf'),
+  },
+];
+
 const PUBLICATIONS: PublicationItem[] = [
+  ...PUBLICATIONS_ITEMS,
   ...GBM_PUBLICATIONS,
   ...OTHER_PUBLICATIONS,
   ...CIRCULAR_PUBLICATIONS,
   ...YASHASVINI_PUBLICATIONS,
-  ...AUDIT_PUBLICATIONS,
   ...FORMAT_PUBLICATIONS,
 ];
 
+
 function CategoryIcon({ category }: { category: PublicationItem['category'] }) {
   switch (category) {
+    case 'Publications':
+  return <BookOpen className="w-5 h-5 text-emerald-700" />;
     case 'GBM':
       return <Archive className="w-5 h-5 text-emerald-700" />;
     case 'Circulars':
       return <FileText className="w-5 h-5 text-emerald-700" />;
     case 'Act Books':
       return <Scale className="w-5 h-5 text-emerald-700" />;
-    case 'Audit Reports':
-      return <FileSpreadsheet className="w-5 h-5 text-emerald-700" />;
     case 'Yashasvini':
       return <HeartHandshake className="w-5 h-5 text-emerald-700" />;
     case 'Formats':
@@ -749,14 +814,16 @@ function CategoryIcon({ category }: { category: PublicationItem['category'] }) {
 }
 
 export default function PublicationsPage() {
-  const [selectedCategory, setSelectedCategory] = useState<PublicationCategory>('All');
+  const [selectedCategory, setSelectedCategory] =
+    useState<PublicationCategory>('Publications');
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredPublications = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return PUBLICATIONS.filter((item) => {
       const matchesCategory =
-        selectedCategory === 'All' || item.category === selectedCategory;
+       selectedCategory === 'All' ||
+        item.category === selectedCategory;
       const matchesSearch =
         !q ||
         item.title.toLowerCase().includes(q) ||
@@ -825,7 +892,7 @@ export default function PublicationsPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search proceedings, circulars, act books, audit reports, or formats..."
+            placeholder="Search proceedings, circulars, act books, or formats..."
             className="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
           />
           {searchQuery && (
@@ -890,7 +957,7 @@ export default function PublicationsPage() {
               <button
                 type="button"
                 onClick={() => {
-                  setSelectedCategory('All');
+                  setSelectedCategory('Publications');
                   setSearchQuery('');
                 }}
                 className="text-xs font-bold text-emerald-800 hover:underline cursor-pointer"
@@ -904,5 +971,8 @@ export default function PublicationsPage() {
     </div>
   );
 }
+
+
+
 
 
