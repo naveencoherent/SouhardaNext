@@ -6,6 +6,10 @@ on:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: deploy-souharda-cpanel
+  cancel-in-progress: true
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -49,10 +53,6 @@ jobs:
             cgi-bin/**
             documents/**
             login.cdms.souharda.coop/**
-            regulatory/**
-            services/**
-            souharda/**
             souharda.coop/**
             statsapi.cdms.souharda.coop/**
             workflow.backend.cdms.souharda.coop/**
-            workflow.cdms.souharda.coop/**

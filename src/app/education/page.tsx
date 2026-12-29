@@ -305,7 +305,7 @@ export default function EducationPage() {
                   For More Details
                 </h4>
                 <p className="text-xs text-slate-600">
-                  <strong>Smt.Sowmya S.</strong> (Deputy Director):{" "}
+                  <strong>Smt.Sowmya S.</strong> (Deputy Director,RICM Bengaluru ):{" "}
                   <a
                     href="tel:9962753357"
                     className="text-blue-700 hover:underline"
