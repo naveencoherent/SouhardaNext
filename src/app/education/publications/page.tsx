@@ -1,5 +1,5 @@
 'use client';
-
+import EducationHero from '@/components/common/EducationHero';
 import React, { useState, useMemo } from 'react';
 import {
   FileText,
@@ -835,20 +835,12 @@ export default function PublicationsPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
-      <section className="relative bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 text-white py-14 px-4 sm:px-6 lg:px-8 border-b border-emerald-800/60">
-        <div className="max-w-5xl mx-auto text-center space-y-3">
-          <span className="inline-block text-[11px] font-bold tracking-widest uppercase px-3 py-1 rounded-full bg-emerald-800/70 border border-emerald-500/40 text-emerald-100">
-            Knowledge Management
-          </span>
-          <h1 className="text-2xl sm:text-4xl font-black tracking-wide uppercase">
-            Publications &amp; Resources
-          </h1>
-          <p className="text-xs sm:text-sm text-emerald-100/90 max-w-2xl mx-auto">
-            Empowering the World through Digital Innovation
-          </p>
-        </div>
-      </section>
-
+    <EducationHero
+  badgeText="Knowledge Management"
+  title="Publications & Resources"
+  subtitle="Empowering the World through Digital Innovation"
+  imageSrc="/souharda/AllAboutKSSFCL_Intro.webp"
+/>
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
         <div className="flex flex-wrap items-center justify-center gap-2">
           {CATEGORIES.map((category) => {

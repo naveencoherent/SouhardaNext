@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import EducationHero from '@/components/common/EducationHero';
 import { usePathname } from "next/navigation";
 
 interface EducationHeaderConfig {
@@ -95,28 +96,12 @@ export default function EducationPage() {
   return (
     <div className="min-h-screen bg-slate-100 text-slate-800 pb-14">
       {/* Education Section Banner */}
-      <section className="relative bg-[#173b2c] text-white py-11 px-4 sm:px-6 lg:px-8 overflow-hidden border-b-2 border-amber-400">
-        <div
-          className="absolute inset-0 opacity-15 pointer-events-none"
-          style={{
-            backgroundImage:
-              "radial-gradient(#d1fae5 1px, transparent 1px), radial-gradient(#064e3b 1px, #173b2c 1px)",
-            backgroundSize: "28px 28px",
-            backgroundPosition: "0 0, 14px 14px",
-          }}
-        />
-        <div className="relative max-w-5xl mx-auto text-center">
-          <span className="inline-block text-[11px] font-semibold uppercase tracking-widest bg-white/10 border border-white/20 text-amber-200 px-3.5 py-1 rounded-full mb-3">
-            {header.badge}
-          </span>
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-wide uppercase">
-            {header.title}
-          </h1>
-          <p className="mt-2 text-xs sm:text-sm text-emerald-100/90 max-w-2xl mx-auto">
-            {header.subtitle}
-          </p>
-        </div>
-      </section>
+      <EducationHero
+  badgeText="Knowledge Management"
+  title="Publications & Resources"
+  subtitle="Empowering the World through Digital Innovation"
+  imageSrc="/souharda/AllAboutKSSFCL_Intro.webp"
+/>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 space-y-6">
         {/* Hero Course Overview Card */}
