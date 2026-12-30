@@ -37,16 +37,16 @@ const TRAINING_MATERIALS: DownloadItem[] = [
     titleEn: '2-Days Director Training Study Material (2026)',
     formatLabelEn: 'PDF Manual',
     formatLabelKn: 'ಪಿಡಿಎಫ್ ಕೈಪಿಡಿ',
-    icon: 'newspaper',
+    icon: 'pdf',
     fileUrl: studyDocUrl('2_days_Director_Trg_study_material_2026.pdf'),
   },
   {
     id: '5-days-study',
-    titleKn: '5 ದಿನಗಳ ಅಧ್ಯಯನ ಸಾಹಿತ್ಯ',
-    titleEn: '5-Days Study Material',
+    titleKn: ' 5 ದಿನಗಳ ತರಬೇತಿ ಕಾರ್ಯಕ್ರಮದ ಅಧ್ಯಯನ ಸಾಹಿತ್ಯ',
+    titleEn: '5-Days Training Study Material',
     formatLabelEn: 'Training Deck / PDF',
     formatLabelKn: 'ತರಬೇತಿ ಪಿಡಿಎಫ್',
-    icon: 'powerpoint',
+    icon: 'pdf',
     fileUrl: studyDocUrl('5_days_study_material.pdf'),
   },
   {
@@ -69,11 +69,11 @@ const TRAINING_MATERIALS: DownloadItem[] = [
   },
   {
     id: 'yujana-book-2025',
-    titleKn: 'ಯೋಜನಾ ಪುಸ್ತಕ (2025)',
-    titleEn: 'Yujana Book (2025)',
+    titleKn: 'ಯುವಜನ ಹಾಗೂ ಸಂವಾದ ಕಾರ್ಯಕ್ರಮದ ಅಧ್ಯಯನ ಸಾಹಿತ್ಯ (2025)',
+    titleEn: 'Study Material for Youth and Dialogue Programme (2025)',
     formatLabelEn: 'Program Notes',
     formatLabelKn: 'ಕಾರ್ಯಕ್ರಮ ಟಿಪ್ಪಣಿ',
-    icon: 'newspaper',
+  icon: 'pdf',
     fileUrl: studyDocUrl('yujana_book_2025.pdf'),
   },
   {
@@ -82,9 +82,33 @@ const TRAINING_MATERIALS: DownloadItem[] = [
     titleEn: 'Financial Discipline & Business Development Plan Study Material',
     formatLabelEn: 'Workshop Pack',
     formatLabelKn: 'ಕಾರ್ಯಾಗಾರ ಸಂಪುಟ',
-    icon: 'newspaper',
+    icon: 'pdf',
     fileUrl: studyDocUrl(
       'ಆರ್ಥಿಕ_ಶಿಸ್ತು_ಹಾಗೂ_ವ್ಯವಹಾರ_ಅಭಿವೃದ್ಧಿ_ಯೋಜನೆ_ಅಧ್ಯಯನ_ಸಾಹಿತ್ಯ.pdf'
+    ),
+  },
+
+   {
+    id: 'loan maangement-2026',
+    titleKn: 'ರಾಜ್ಯ ಸೌಹಾರ್ದ ಪಟ್ಟಣ ಸಹಕಾರಿ ಬ್ಯಾಂಕುಗಳ ಅಧಿಕಾರಿಗಳಿಗಾಗಿ ಸಾಲ ನೀಡಿಕೆ ಹಾಗೂ ಸಾಲ ವಸೂಲಾತಿ ನಿರ್ವಹಣೆ ತರಬೇತಿ  ಕಾರ್ಯಕ್ರಮದ ಅಧ್ಯಯನ ಸಾಹಿತ್ಯ',
+    titleEn: 'State souharda cooperative loan maangement training study material',
+    formatLabelEn: 'Workshop Pack',
+    formatLabelKn: 'ಕಾರ್ಯಾಗಾರ ಸಂಪುಟ',
+    icon: 'pdf',
+    fileUrl: studyDocUrl(
+      'state_souharda_cooperative_loand_maangement_training.pdf'
+    ),
+  },
+
+   {
+    id: 'Directors Management-2026',
+    titleKn: 'ಪಟ್ಟಣ ಸೌಹಾರ್ದ ಸಹಕಾರಿ ಬ್ಯಾಂಕುಗಳ ಅಧ್ಯಕ್ಷರು, ಉಪಾಧ್ಯಕ್ಷರು ಹಾಗೂ ನಿರ್ದೇಶಕರಿಗಾಗಿ “ಆಡಳಿತ ಪರಿಣಿತಿ ಅಭಿವೃದ್ಧಿ ತರಬೇತಿ” ಹಾಗೂ ಮುಖ್ಯಕಾರ್ಯನಿರ್ವಾಹಕರ ಮತ್ತು ಹಿರಿಯ ಅಧಿಕಾರಿಗಳ “ಉನ್ನತ ಮಟ್ಟದ ಕಾರ್ಯಾಗಾರ”ದ ಅಧ್ಯಯನ ಸಾಹಿತ್ಯ',
+    titleEn: ' Souharda Urban Bank President Directors Management Training program study material',
+    formatLabelEn: 'Workshop Pack',
+    formatLabelKn: 'ಕಾರ್ಯಾಗಾರ ಸಂಪುಟ',
+    icon: 'pdf',
+    fileUrl: studyDocUrl(
+      'pattana_souharda_President_directors_management_training.pdf'
     ),
   },
 ];
